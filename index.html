@@ -1,274 +1,581 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Iglesia Alto Refugio Internacional Comalcalco</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.gstatic.com wss://*.firebaseio.com https://*.firebaseapp.com; frame-src https://www.google.com https://*.firebaseapp.com https://www.youtube-nocookie.com https://www.youtube.com https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <title>Iglesia Alto Refugio Internacional Comalcalco | Bienvenidos a Casa</title>
+  <meta name="description" content="Iglesia Alto Refugio Internacional en Comalcalco, Tabasco. Un lugar de paz, restauración, fe y comunidad. Horarios de reunión, eventos y peticiones de oración.">
+  <meta name="theme-color" content="#0b1224">
+  <link rel="canonical" href="https://altorefugiocomalcalco.site/">
+  <link rel="icon" type="image/png" href="logo.png">
+
+  <!-- Open Graph / Redes Sociales -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://altorefugiocomalcalco.site/">
+  <meta property="og:title" content="Iglesia Alto Refugio Internacional Comalcalco">
+  <meta property="og:description" content="Un lugar de paz, restauración y comunidad en Comalcalco, Tabasco. ¡Te esperamos con los brazos abiertos!">
+  <meta property="og:image" content="https://altorefugiocomalcalco.site/4ta.jpeg">
+  <meta property="og:locale" content="es_MX">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Iglesia Alto Refugio Internacional Comalcalco">
+  <meta name="twitter:description" content="Un lugar de paz, restauración y comunidad en Comalcalco, Tabasco.">
+  <meta name="twitter:image" content="https://altorefugiocomalcalco.site/4ta.jpeg">
+
+  <!-- Tipografías e Iconos -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Datos estructurados para SEO -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Church",
+    "name": "Iglesia Alto Refugio Internacional Comalcalco",
+    "url": "https://altorefugiocomalcalco.site/",
+    "logo": "https://altorefugiocomalcalco.site/logo.png",
+    "image": "https://altorefugiocomalcalco.site/4ta.jpeg",
+    "email": "altorefugiocomalcalco@gmail.com",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Reforma Norte #508 (a un costado de la Clínica Los Ángeles)",
+      "addressLocality": "Comalcalco",
+      "addressRegion": "Tabasco",
+      "addressCountry": "MX"
+    },
+    "sameAs": [
+      "https://www.facebook.com/p/Alto-Refugio-Internacional-Comalcalco-61572669266019/",
+      "https://www.youtube.com/@ALTOREFUGIOINTERNACIONALCOMALC"
+    ]
+  }
+  </script>
 </head>
 <body>
 
-  <!-- Encabezado con Logo SVG en Código -->
-<!-- Encabezado y Navegación -->
-<header class="navbar">
-  <div class="logo">
-    <img src="logo.png" alt="Logo" style="height: 60px; width: auto; object-fit: contain;">
-    <span>Alto Refugio Comalcalco</span>
+  <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Banner EN VIVO (activado desde admin.html) -->
+  <div id="liveBanner" class="live-banner hidden" role="status" aria-live="polite">
+    <span class="live-dot" aria-hidden="true"></span>
+    <span id="liveBannerText">¡Estamos EN VIVO! Únete a nuestra transmisión.</span>
+    <a id="liveBannerLink" class="live-banner-link" href="https://www.youtube.com/@ALTOREFUGIOINTERNACIONALCOMALC" target="_blank" rel="noopener noreferrer">
+      Ver Transmisión <i class="fa-solid fa-arrow-up-right-from-square"></i>
+    </a>
   </div>
-  <button class="nav-toggle" id="navToggle" aria-label="Abrir menú">
-    <i class="fa-solid fa-bars"></i>
-  </button>
-  <nav class="nav-menu" id="navMenu">
-    <a href="#inicio">Inicio</a>
-    <a href="#nosotros">Nosotros</a>
-    <a href="#horarios">Horarios</a>
-    <a href="#eventos">Eventos</a>
-  <!--  <a href="admin.html" class="btn-secondary" style="color: var(--primary-color); border-color: var(--primary-color);">Admin</a> -->
-    <a href="#contacto" class="btn-primary">Contacto</a>
-  </nav>
-</header>
 
-  <!-- Banner Hero con Carrusel de Imágenes -->
-  <section id="inicio" class="hero">
-    <div class="carousel-container">
-    <!--  
-      <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1600&q=80');"></div>
-      <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1600&q=80');"></div> -->
-     <div class="slide active" style="background-image: url('4ta.jpeg');"></div>
-      <div class="slide active" style="background-image: url('principal.jpg');"></div>
-      <div class="slide active" style="background-image: url('2da.jpg');"></div>
-       <div class="slide active" style="background-image: url('3ra.jpg');"></div>
-      <div class="slide active" style="background-image: url('https://scontent.fmid2-1.fna.fbcdn.net/v/t39.30808-6/799170661_122205815012755642_8763729413946660326_n.jpg?stp=dst-jpg_tt6&cstp=mx1601x982&ctp=s1601x982&_nc_cat=106&ccb=1-7&_nc_sid=127cfc&_nc_ohc=Q-ZdGPLFZBcQ7kNvwG42J2-&_nc_oc=AdqCNB6KU4HKas8j99zWlQpVX4482NmeoehDspVhfE-fjRgwhjh-sTqmQq2yGBIiUpc&_nc_zt=23&_nc_ht=scontent.fmid2-1.fna&_nc_gid=C_hasMzQnObWacwiJHIUtw&_nc_ss=7b289&oh=00_AQJW7BN9zx-s6-voRgfGKC-Oq6YCsitQ_SnNItim36R0Lg&oe=6AA8DCD6');"></div>
-      
-    </div>
-    <div class="hero-overlay"></div>
-    <div class="hero-content">
-      <h1>Alto Refugio Comalcalco</h1>
-      <p>Un lugar de paz, restauración y comunidad. ¡Bienvenidos a casa!</p>
-      <div class="hero-buttons">
-        <a href="#horarios" class="btn-primary">Nuestros Horarios</a>
-        <a href="#contacto" class="btn-secondary">Visítanos</a>
+  <!-- Navegación -->
+  <header class="navbar">
+    <a href="#inicio" class="logo" aria-label="Inicio - Alto Refugio Comalcalco">
+      <img src="logo.png" alt="Logo Alto Refugio Internacional Comalcalco" class="logo-img" width="90" height="46">
+      <div class="logo-text">
+        <span class="logo-title">Alto Refugio</span>
+        <span class="logo-subtitle">Comalcalco</span>
       </div>
-    </div>
-    <button class="carousel-btn prev" id="prevBtn" aria-label="Anterior">&#10094;</button>
-    <button class="carousel-btn next" id="nextBtn" aria-label="Siguiente">&#10095;</button>
-    <div class="carousel-dots" id="carouselDots">
-      <span class="dot active" data-slide="0"></span>
-      <span class="dot" data-slide="1"></span>
-      <span class="dot" data-slide="2"></span>
-    </div>
-  </section>
+    </a>
 
-  <!-- Banner de Versículo del Día -->
-  <section class="verse-banner">
-    <div class="verse-container">
-      <div class="verse-header">
-        <i class="fa-solid fa-quote-left verse-icon"></i>
-        <span class="church-tag">Alto Refugio Comalcalco</span>
-      </div>
-      <blockquote id="bibleVerse">Cargando palabra para hoy...</blockquote>
-      <cite id="verseReference"></cite>
-      <div class="verse-actions">
-        <button id="copyVerseBtn" class="btn-verse"><i class="fa-solid fa-copy"></i> Copiar Versículo</button>
-        <button id="shareVerseBtn" class="btn-verse"><i class="fa-solid fa-share-nodes"></i> Compartir</button>
-      </div>
-    </div>
-  </section>
+    <nav class="nav-menu" id="navMenu" aria-label="Navegación principal">
+      <a href="#inicio">Inicio</a>
+      <a href="#nosotros">Nosotros</a>
+      <a href="#horarios">Horarios</a>
+      <a href="#transmisiones">En Vivo</a>
+      <a href="#galeria">Galería</a>
+      <a href="#eventos">Eventos</a>
+      <a href="#contacto" class="btn-primary btn-sm">Planear Visita</a>
+    </nav>
 
-  <!-- Nosotros -->
-  <section id="nosotros" class="section container">
-    <div class="section-title">
-      <h2>Quiénes Somos</h2>
-      <p>Nuestra visión como familia de fe</p>
+    <div class="nav-actions">
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Cambiar a modo oscuro">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <button type="button" class="nav-toggle" id="navToggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="navMenu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
     </div>
-    <div class="grid grid-3">
-      <div class="card card-center">
-        <i class="fa-solid fa-heart card-icon"></i>
-        <h3>Amor</h3>
-        <p>Compartimos el amor e incondicional gracia de Dios con cada persona en Comalcalco.</p>
-      </div>
-      <div class="card card-center">
-        <i class="fa-solid fa-users card-icon"></i>
-        <h3>Comunidad</h3>
-        <p>Fomentamos relaciones genuinas donde encuentras apoyo, amistad y crecimiento espiritual.</p>
-      </div>
-      <div class="card card-center">
-        <i class="fa-solid fa-hands-holding-child card-icon"></i>
-        <h3>Servicio</h3>
-        <p>Buscamos ser refugio y ayuda para las familias de nuestra localidad.</p>
-      </div>
-    </div>
-  </section>
+  </header>
 
-  <!-- Horarios -->
- <!-- Sección Horarios de Servicios -->
-  <section id="horarios" class="section bg-light">
-    <div class="container">
-      <div class="section-title">
-        <h2>Horarios de Reunión</h2>
-        <p>Te esperamos con los brazos abiertos</p>
+  <main id="contenido-principal">
+
+    <!-- Hero con Carrusel -->
+    <section id="inicio" class="hero" aria-label="Bienvenida">
+      <div class="carousel-container" aria-hidden="true">
+        <div class="slide active" style="background-image: url('4ta.jpeg'); background-position: center 30%;"></div>
+        <div class="slide" style="background-image: url('principal.jpg');"></div>
+        <div class="slide" style="background-image: url('3ra.jpg');"></div>
+        <div class="slide" style="background-image: url('2da.jpg');"></div>
       </div>
-      <div class="grid grid-3">
-        <!-- Tarjeta Domingo -->
-        <div class="card schedule-card" style="text-align: center; padding: 2.5rem 1.5rem; transition: transform 0.3s ease, box-shadow 0.3s ease; border-radius: 12px; background: #ffffff;">
-          <div class="icon-wrapper" style="width: 70px; height: 70px; margin: 0 auto 1.5rem; background: rgba(14, 165, 233, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-            <i class="fa-solid fa-cloud-sun" style="font-size: 2.2rem; color: #0ea5e9;"></i>
-          </div>
-          <h3 style="font-size: 1.4rem; margin-bottom: 0.5rem; color: #1e293b;">Reunión Dominical</h3>
-          <p style="font-size: 1.1rem; font-weight: 700; color: #0ea5e9; margin-bottom: 1rem;">
-            <i class="fa-regular fa-clock" style="margin-right: 6px;"></i> Domingos: 10:00 AM
-          </p>
-          <p style="color: #64748b; line-height: 1.6;">Tiempo de alabanza, adoración y enseñanza de la Palabra de Dios.</p>
+      <div class="hero-overlay"></div>
+
+      <div class="hero-content">
+        <div class="hero-eyebrow">
+          <span class="dot-pulse" aria-hidden="true"></span>
+          Comalcalco, Tabasco
         </div>
-
-        <!-- Tarjeta Miércoles -->
-        <div class="card schedule-card" style="text-align: center; padding: 2.5rem 1.5rem; transition: transform 0.3s ease, box-shadow 0.3s ease; border-radius: 12px; background: #ffffff;">
-          <div class="icon-wrapper" style="width: 70px; height: 70px; margin: 0 auto 1.5rem; background: rgba(14, 165, 233, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-            <i class="fa-solid fa-hands-praying" style="font-size: 2.2rem; color: #0ea5e9;"></i>
-          </div>
-          <h3 style="font-size: 1.4rem; margin-bottom: 0.5rem; color: #1e293b;">Oración y Estudio</h3>
-          <p style="font-size: 1.1rem; font-weight: 700; color: #0ea5e9; margin-bottom: 1rem;">
-            <i class="fa-regular fa-clock" style="margin-right: 6px;"></i> Miércoles: 7:00 PM
-          </p>
-          <p style="color: #64748b; line-height: 1.6;">Un espacio de intercesión y crecimiento bíblico en comunidad.</p>
+        <h1>Bienvenido a <span>Alto Refugio</span></h1>
+        <p class="hero-lead">Un lugar de paz, restauración y comunidad donde tú y tu familia encuentran hogar en la presencia de Dios.</p>
+        <div class="hero-buttons">
+          <a href="#horarios" class="btn-primary">
+            <i class="fa-regular fa-clock"></i> Ver Horarios
+          </a>
+          <a href="#contacto" class="btn-secondary">
+            <i class="fa-solid fa-location-dot"></i> Visítanos
+          </a>
         </div>
+        <div class="hero-next-pill" aria-live="polite">
+          <i class="fa-solid fa-calendar-day"></i>
+          <span id="nextServiceText">Próxima reunión: Reunión Dominical · 10:00 AM</span>
+        </div>
+        <div class="hero-countdown" aria-label="Cuenta regresiva para la próxima reunión">
+          <div class="cd-unit"><span class="cd-value" id="cdDays">--</span><span class="cd-label">Días</span></div>
+          <span class="cd-sep" aria-hidden="true">:</span>
+          <div class="cd-unit"><span class="cd-value" id="cdHours">--</span><span class="cd-label">Horas</span></div>
+          <span class="cd-sep" aria-hidden="true">:</span>
+          <div class="cd-unit"><span class="cd-value" id="cdMins">--</span><span class="cd-label">Min</span></div>
+          <span class="cd-sep" aria-hidden="true">:</span>
+          <div class="cd-unit"><span class="cd-value" id="cdSecs">--</span><span class="cd-label">Seg</span></div>
+        </div>
+      </div>
 
-        <!-- Tarjeta Viernes -->
-        <div class="card schedule-card" style="text-align: center; padding: 2.5rem 1.5rem; transition: transform 0.3s ease, box-shadow 0.3s ease; border-radius: 12px; background: #ffffff;">
-          <div class="icon-wrapper" style="width: 70px; height: 70px; margin: 0 auto 1.5rem; background: rgba(14, 165, 233, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
-            <i class="fa-solid fa-fire" style="font-size: 2.2rem; color: #0ea5e9;"></i>
+      <button type="button" class="carousel-btn prev" id="prevBtn" aria-label="Imagen anterior">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button type="button" class="carousel-btn next" id="nextBtn" aria-label="Siguiente imagen">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <div class="carousel-dots" id="carouselDots" aria-label="Controles del carrusel"></div>
+    </section>
+
+    <!-- Barra de Destacados -->
+    <div class="highlights-wrap">
+      <div class="highlights-bar">
+        <div class="highlight-item">
+          <div class="highlight-icon"><i class="fa-solid fa-church"></i></div>
+          <div>
+            <strong>Casa de Fe</strong>
+            <span>Un ambiente cálido y familiar</span>
           </div>
-          <h3 style="font-size: 1.4rem; margin-bottom: 0.5rem; color: #1e293b;">Oración, Ayuno y Vigilia</h3>
-          <p style="font-size: 1.05rem; font-weight: 700; color: #0ea5e9; margin-bottom: 0.5rem;">
-            <i class="fa-regular fa-clock" style="margin-right: 6px;"></i> Viernes: 9:00 AM – 2:00 PM
-          </p>
-          <p style="font-size: 1.05rem; font-weight: 700; color: #0ea5e9; margin-bottom: 1rem;">
-            <i class="fa-solid fa-moon" style="margin-right: 6px;"></i> Vigilia: 9:00 PM – 4:00 AM
-          </p>
-          <p style="color: #64748b; line-height: 1.6;">Jornada de clamor, ayuno y búsqueda intensiva de la presencia de Dios.</p>
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-icon"><i class="fa-solid fa-music"></i></div>
+          <div>
+            <strong>Adoración Viva</strong>
+            <span>Alabanza y enseñanza bíblica</span>
+          </div>
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-icon"><i class="fa-solid fa-hands-praying"></i></div>
+          <div>
+            <strong>Oración Continua</strong>
+            <span>Intercedemos por ti y tu familia</span>
+          </div>
+        </div>
+        <div class="highlight-item">
+          <div class="highlight-icon"><i class="fa-solid fa-map-pin"></i></div>
+          <div>
+            <strong>Reforma Norte #508</strong>
+            <span>Junto a Clínica Los Ángeles</span>
+          </div>
         </div>
       </div>
     </div>
-  </section>
 
-  <!-- Eventos de Firebase -->
-  <section id="eventos" class="section container">
-    <div class="section-title">
-      <h2>Próximos Eventos</h2>
-      <p>Sé parte de nuestras actividades en Alto Refugio</p>
-    </div>
-    <div class="grid grid-3" id="eventos-container">
-      <p style="text-align: center; grid-column: 1/-1;">Cargando eventos de la iglesia...</p>
-    </div>
-  </section>
+    <!-- Versículo del Día -->
+    <section class="verse-section" aria-label="Versículo del día">
+      <div class="verse-card reveal">
+        <div class="verse-header">
+          <i class="fa-solid fa-book-bible verse-icon" aria-hidden="true"></i>
+          <span class="church-tag">Palabra para Hoy</span>
+        </div>
+        <blockquote id="bibleVerse">"Dios es nuestro amparo y fortaleza, nuestro pronto auxilio en las tribulaciones."</blockquote>
+        <cite id="verseReference">— Salmos 46:1 (RVR)</cite>
+        <div class="verse-actions">
+          <button type="button" id="nextVerseBtn" class="btn-verse">
+            <i class="fa-solid fa-rotate"></i> Otro Versículo
+          </button>
+          <button type="button" id="copyVerseBtn" class="btn-verse">
+            <i class="fa-solid fa-copy"></i> Copiar
+          </button>
+          <button type="button" id="shareVerseBtn" class="btn-verse">
+            <i class="fa-solid fa-share-nodes"></i> Compartir
+          </button>
+          <a id="waVerseBtn" class="btn-verse" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+          </a>
+        </div>
+      </div>
+    </section>
 
-  <!-- Contacto -->
-<!-- Sección Contacto -->
-  <section id="contacto" class="section bg-light">
-    <div class="container">
-      <div class="section-title">
+    <!-- Quiénes Somos -->
+    <section id="nosotros" class="section container">
+      <div class="section-title reveal">
+        <span class="section-kicker">Quiénes Somos</span>
+        <h2>Una familia de fe en Comalcalco</h2>
+        <p>Nuestra visión es reflejar el amor de Cristo y ser un refugio para cada persona y hogar.</p>
+      </div>
+
+      <div class="about-bento reveal">
+        <div class="about-photo-card">
+          <img src="4ta.jpeg" alt="Congregación de Iglesia Alto Refugio Internacional Comalcalco" loading="lazy">
+          <div class="about-photo-caption">
+            <strong>Alto Refugio Internacional</strong>
+            <span>Creciendo juntos en amor, unidad y propósito</span>
+          </div>
+        </div>
+        <div class="about-story-card">
+          <h3>Hay un lugar para ti en nuestra casa</h3>
+          <p>En Alto Refugio creemos que nadie está solo. Nos reunimos para adorar a Dios, aprender Su Palabra y caminar juntos en los momentos buenos y difíciles.</p>
+          <p>Ya sea que visites una iglesia por primera vez o busques congregarte con tu familia, serás recibido con respeto y cariño.</p>
+          <ul class="about-checks">
+            <li><i class="fa-solid fa-circle-check"></i> Enseñanza bíblica práctica y centrada en Jesús</li>
+            <li><i class="fa-solid fa-circle-check"></i> Comunidad cercana, genuina y solidaria</li>
+            <li><i class="fa-solid fa-circle-check"></i> Apoyo espiritual y oración por tu familia</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid grid-3 reveal">
+        <div class="card card-center">
+          <div class="card-icon-box"><i class="fa-solid fa-heart"></i></div>
+          <h3>Amor</h3>
+          <p>Compartimos el amor y la gracia incondicional de Dios con cada persona en Comalcalco.</p>
+        </div>
+        <div class="card card-center">
+          <div class="card-icon-box"><i class="fa-solid fa-users"></i></div>
+          <h3>Comunidad</h3>
+          <p>Fomentamos relaciones genuinas donde encuentras apoyo, amistad y crecimiento espiritual.</p>
+        </div>
+        <div class="card card-center">
+          <div class="card-icon-box"><i class="fa-solid fa-hands-holding-child"></i></div>
+          <h3>Servicio</h3>
+          <p>Buscamos ser refugio, consuelo y ayuda práctica para las familias de nuestra localidad.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Horarios -->
+    <section id="horarios" class="section bg-light">
+      <div class="container">
+        <div class="section-title reveal">
+          <span class="section-kicker">Nuestras Reuniones</span>
+          <h2>Horarios de Servicio</h2>
+          <p>Te esperamos con los brazos abiertos cada semana</p>
+        </div>
+
+        <div class="grid grid-3 reveal">
+          <article id="card-domingo" class="card schedule-card" data-day="0">
+            <div class="card-icon-box"><i class="fa-solid fa-cloud-sun"></i></div>
+            <h3>Reunión Dominical</h3>
+            <span class="schedule-time"><i class="fa-regular fa-clock"></i> Domingos · 10:00 AM</span>
+            <p class="schedule-desc">Tiempo de alabanza, adoración y enseñanza de la Palabra de Dios para toda la familia.</p>
+            <button type="button" class="btn-calendar" data-ics-title="Reunión Dominical" data-ics-day="0" data-ics-hour="10" data-ics-duration="2">
+              <i class="fa-regular fa-calendar-plus"></i> Agregar al calendario
+            </button>
+          </article>
+
+          <article id="card-miercoles" class="card schedule-card" data-day="3">
+            <div class="card-icon-box"><i class="fa-solid fa-hands-praying"></i></div>
+            <h3>Oración y Estudio</h3>
+            <span class="schedule-time"><i class="fa-regular fa-clock"></i> Miércoles · 7:00 PM</span>
+            <p class="schedule-desc">Un espacio de intercesión, estudio bíblico y fortalecimiento espiritual en comunidad.</p>
+            <button type="button" class="btn-calendar" data-ics-title="Oración y Estudio" data-ics-day="3" data-ics-hour="19" data-ics-duration="2">
+              <i class="fa-regular fa-calendar-plus"></i> Agregar al calendario
+            </button>
+          </article>
+
+          <article id="card-viernes" class="card schedule-card" data-day="5">
+            <div class="card-icon-box"><i class="fa-solid fa-fire"></i></div>
+            <h3>Ayuno y Vigilia</h3>
+            <span class="schedule-time"><i class="fa-regular fa-sun"></i> Viernes · 9:00 AM – 2:00 PM</span>
+            <span class="schedule-time"><i class="fa-solid fa-moon"></i> Vigilia · 9:00 PM – 4:00 AM</span>
+            <p class="schedule-desc">Jornada de clamor, ayuno y búsqueda intensa de la presencia de Dios.</p>
+            <button type="button" class="btn-calendar" data-ics-title="Oración y Ayuno" data-ics-day="5" data-ics-hour="9" data-ics-duration="5">
+              <i class="fa-regular fa-calendar-plus"></i> Agregar al calendario
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Transmisiones y Prédicas (YouTube + Facebook Live) -->
+    <section id="transmisiones" class="section container">
+      <div class="section-title reveal">
+        <span class="section-kicker">Transmisiones y Prédicas</span>
+        <h2>Conéctate desde donde estés</h2>
+        <p>Revive nuestras reuniones y transmisiones en vivo tanto en YouTube como en Facebook</p>
+      </div>
+
+      <div class="stream-tabs reveal" role="tablist" aria-label="Filtrar transmisiones por plataforma">
+        <button type="button" class="stream-tab active" data-platform="todos" role="tab" aria-selected="true">
+          <i class="fa-solid fa-tower-broadcast"></i> Todas
+        </button>
+        <button type="button" class="stream-tab" data-platform="youtube" role="tab" aria-selected="false">
+          <i class="fa-brands fa-youtube"></i> YouTube
+        </button>
+        <button type="button" class="stream-tab" data-platform="facebook" role="tab" aria-selected="false">
+          <i class="fa-brands fa-facebook-f"></i> Facebook Live
+        </button>
+      </div>
+
+      <div class="featured-player-card reveal">
+        <div class="video-embed-frame" id="featuredPlayerFrame" aria-live="polite">
+          <div class="video-embed-placeholder">
+            <i class="fa-brands fa-youtube" style="color: #ef4444;"></i>
+            <h3>Cargando transmisiones...</h3>
+            <p>Únete en vivo cada domingo 10:00 AM y miércoles 7:00 PM.</p>
+          </div>
+        </div>
+        <div class="featured-player-meta">
+          <div class="featured-player-info">
+            <h3 id="featuredPlayerTitle">Alto Refugio en YouTube y Facebook Live</h3>
+            <p id="featuredPlayerDesc">Domingos 10:00 AM y Miércoles 7:00 PM · Elige tu plataforma favorita.</p>
+            <p id="featuredPlatformNote" class="video-note hidden">
+              <i class="fa-solid fa-circle-info"></i> Si tu navegador bloquea el reproductor de Facebook, usa el botón "Abrir en Facebook".
+            </p>
+          </div>
+          <div class="featured-player-actions">
+            <a id="featuredPlayerOpen" href="https://www.youtube.com/@ALTOREFUGIOINTERNACIONALCOMALC" class="btn-primary btn-sm" target="_blank" rel="noopener noreferrer">
+              <i class="fa-brands fa-youtube"></i> Ver en YouTube
+            </a>
+            <a id="featuredPlayerAlt" href="https://www.facebook.com/p/Alto-Refugio-Internacional-Comalcalco-61572669266019/" class="btn-ghost btn-sm" target="_blank" rel="noopener noreferrer">
+              <i class="fa-brands fa-facebook-f"></i> Página Facebook
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-3" id="videos-container"></div>
+    </section>
+
+    <!-- Galería -->
+    <section id="galeria" class="section container">
+      <div class="section-title reveal">
+        <span class="section-kicker">Nuestra Casa</span>
+        <h2>Momentos en Alto Refugio</h2>
+        <p>Un vistazo a nuestras reuniones y celebraciones</p>
+      </div>
+
+      <div class="gallery-grid reveal">
+        <button type="button" class="gallery-item featured" data-caption="Nuestra familia de Alto Refugio celebrando juntos">
+          <img src="4ta.jpeg" alt="Celebración del aniversario de la iglesia" loading="lazy">
+          <span class="gallery-caption">Nuestra familia de Alto Refugio celebrando juntos</span>
+        </button>
+        <button type="button" class="gallery-item" data-caption="Nuestro altar preparado para cada reunión">
+          <img src="principal.jpg" alt="Altar principal de la iglesia Alto Refugio" loading="lazy">
+          <span class="gallery-caption">Nuestro altar preparado para cada reunión</span>
+        </button>
+        <button type="button" class="gallery-item" data-caption="Dios no es un secreto para ser guardado">
+          <img src="3ra.jpg" alt="Auditorio durante predicación" loading="lazy">
+          <span class="gallery-caption">Dios no es un secreto para ser guardado</span>
+        </button>
+        <button type="button" class="gallery-item" data-caption="Tiempo de adoración y ministración de la Palabra" style="grid-column: span 2;">
+          <img src="2da.jpg" alt="Alabanza y enseñanza en Alto Refugio" loading="lazy">
+          <span class="gallery-caption">Tiempo de adoración y ministración de la Palabra</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Eventos (dinámicos desde Firestore) -->
+    <section id="eventos" class="section bg-light">
+      <div class="container">
+        <div class="section-title reveal">
+          <span class="section-kicker">Agenda</span>
+          <h2>Próximos Eventos</h2>
+          <p>Sé parte de nuestras actividades especiales en Alto Refugio</p>
+        </div>
+
+        <div class="grid grid-3" id="eventos-container" aria-live="polite">
+          <div class="skeleton-card" aria-hidden="true"></div>
+          <div class="skeleton-card" aria-hidden="true"></div>
+          <div class="skeleton-card" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contacto y Ubicación -->
+    <section id="contacto" class="section container">
+      <div class="section-title reveal">
+        <span class="section-kicker">Conéctate</span>
         <h2>Contacto y Ubicación</h2>
-        <p>Visítanos en Comalcalco</p>
+        <p>Nos encantaría saludarte, resolver tus dudas u orar por ti</p>
       </div>
-      <div class="grid grid-2">
-        <!-- Información de Contacto -->
+
+      <div class="grid grid-2 reveal">
         <div class="card">
           <h3>Información de Contacto</h3>
-          <p><i class="fa-solid fa-location-dot"></i> Reforma Norte #508 (A un costado de la Clínica Los Ángeles), Comalcalco, Tabasco, MX</p>
-          <p><i class="fa-solid fa-clock"></i> Domingo – 10:00 a.m. | Miércoles – 7:00 p.m.</p>
-          <p><i class="fa-solid fa-envelope"></i> altorefugiocomalcalco@gmail.com</p>
-          
+          <p class="contact-lead">Visítanos esta semana o escríbenos por cualquiera de nuestros canales oficiales.</p>
+
+          <ul class="contact-list">
+            <li>
+              <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+              <div>
+                <strong>Dirección</strong>
+                <a href="https://maps.google.com/?q=Alto+Refugio+Comalcalco+Reforma+Norte+508" target="_blank" rel="noopener noreferrer">
+                  Reforma Norte #508 (a un costado de la Clínica Los Ángeles), Comalcalco, Tabasco, MX
+                </a>
+              </div>
+            </li>
+            <li>
+              <div class="contact-icon"><i class="fa-regular fa-clock"></i></div>
+              <div>
+                <strong>Horarios principales</strong>
+                <span>Domingo 10:00 AM · Miércoles 7:00 PM · Viernes 9:00 AM</span>
+              </div>
+            </li>
+            <li>
+              <div class="contact-icon"><i class="fa-solid fa-envelope"></i></div>
+              <div>
+                <strong>Correo electrónico</strong>
+                <a href="mailto:altorefugiocomalcalco@gmail.com">altorefugiocomalcalco@gmail.com</a>
+              </div>
+            </li>
+          </ul>
+
           <div class="social-links">
-            <a href="https://www.facebook.com/p/Alto-Refugio-Internacional-Comalcalco-61572669266019/" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
-              <i class="fa-brands fa-facebook-f"></i>
+            <a href="https://www.facebook.com/p/Alto-Refugio-Internacional-Comalcalco-61572669266019/" class="social-fb" target="_blank" rel="noopener noreferrer" aria-label="Síguenos en Facebook">
+              <i class="fa-brands fa-facebook-f"></i> Facebook
             </a>
-            <a href="https://www.youtube.com/@ALTOREFUGIOINTERNACIONALCOMALC" target="_blank" rel="noopener noreferrer" aria-label="YouTube">
-              <i class="fa-brands fa-youtube"></i>
+            <a href="https://www.youtube.com/@ALTOREFUGIOINTERNACIONALCOMALC" class="social-yt" target="_blank" rel="noopener noreferrer" aria-label="Síguenos en YouTube">
+              <i class="fa-brands fa-youtube"></i> YouTube
             </a>
           </div>
         </div>
 
-        <!-- Formulario de Mensaje -->
         <div class="card">
           <h3>Envíanos un Mensaje</h3>
-          <form id="contactForm">
-            <div class="form-group">
-              <input type="text" id="nombre" placeholder="Tu Nombre" required>
+          <p class="contact-lead">¿Necesitas oración o quieres planear tu visita? Llega directo a nuestro equipo pastoral.</p>
+
+          <form id="contactForm" novalidate>
+            <div class="honeypot-field" aria-hidden="true">
+              <label for="websiteTrap">No llenar este campo</label>
+              <input type="text" id="websiteTrap" name="website" tabindex="-1" autocomplete="off">
             </div>
+
             <div class="form-group">
-              <input type="email" id="email" placeholder="Tu Correo Electrónico" required>
+              <label for="tipoMensaje">Motivo</label>
+              <select id="tipoMensaje">
+                <option value="Petición de oración">Petición de oración</option>
+                <option value="Planear mi visita">Quiero planear mi visita</option>
+                <option value="Mensaje general">Mensaje general / Información</option>
+              </select>
             </div>
+
             <div class="form-group">
-              <textarea id="mensaje" rows="4" placeholder="¿En qué te podemos ayudar?" required></textarea>
+              <label for="nombre">Tu Nombre</label>
+              <input type="text" id="nombre" placeholder="Ej: María Pérez" maxlength="100" required autocomplete="name">
             </div>
-            <button type="submit" class="btn-primary btn-block">Enviar Mensaje</button>
+
+            <div class="form-group">
+              <label for="email">Correo o WhatsApp</label>
+              <input type="text" id="email" placeholder="correo@ejemplo.com o tu número" maxlength="120" required autocomplete="email">
+            </div>
+
+            <div class="form-group">
+              <label for="mensaje">Mensaje o Petición</label>
+              <textarea id="mensaje" rows="4" placeholder="¿En qué te podemos ayudar u orar por ti?" maxlength="1500" required></textarea>
+            </div>
+
+            <button type="submit" id="contactSubmitBtn" class="btn-primary btn-block">
+              <i class="fa-solid fa-paper-plane"></i> Enviar Mensaje
+            </button>
           </form>
-          <div id="formStatus" class="form-status"></div>
+          <div id="formStatus" class="form-status" role="status" aria-live="polite"></div>
         </div>
       </div>
 
-      <!-- Mapa Exacto de Google Maps de Alto Refugio -->
-      <div class="card" style="margin-top: 2rem; padding: 0; overflow: hidden; border-radius: 8px;">
-        <iframe 
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3788.134567215162!2d-93.2274472!3d18.2675988!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85ee8f006a326c09%3A0xba2eccf3f4ffb603!2sAlto%20Refugio%20Comalcalco!5e0!3m2!1ses-419!2smx!4v1700000000000!5m2!1ses-419!2smx" 
-          width="100%" 
-          height="380" 
-          style="border:0; display:block;" 
-          allowfullscreen="" 
-          loading="lazy" 
+      <div class="card map-card reveal">
+        <iframe
+          title="Ubicación en Google Maps de Iglesia Alto Refugio Comalcalco"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3788.134567215162!2d-93.2274472!3d18.2675988!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85ee8f006a326c09%3A0xba2eccf3f4ffb603!2sAlto%20Refugio%20Comalcalco!5e0!3m2!1ses-419!2smx!4v1700000000000!5m2!1ses-419!2smx"
+          allowfullscreen=""
+          loading="lazy"
           referrerpolicy="no-referrer-when-downgrade">
         </iframe>
+        <div class="map-actions">
+          <span style="font-weight: 600; color: var(--text-strong); font-size: 0.92rem;">
+            <i class="fa-solid fa-route" style="color: var(--sky-500); margin-right: 6px;"></i>
+            Reforma Norte #508, Comalcalco, Tab.
+          </span>
+          <div class="map-actions-btns">
+            <a href="https://maps.google.com/?q=18.2675988,-93.2274472" class="btn-primary btn-sm" target="_blank" rel="noopener noreferrer">
+              <i class="fa-solid fa-diamond-turn-right"></i> Google Maps
+            </a>
+            <a href="https://waze.com/ul?ll=18.2675988,-93.2274472&navigate=yes" class="btn-ghost btn-sm" target="_blank" rel="noopener noreferrer">
+              <i class="fa-brands fa-waze"></i> Waze
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Lightbox de Galería -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Vista ampliada de fotografía">
+    <button type="button" id="lightboxClose" class="lightbox-close" aria-label="Cerrar imagen">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <button type="button" id="lightboxPrev" class="lightbox-nav lightbox-prev" aria-label="Foto anterior">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+    <img id="lightboxImg" class="lightbox-img" src="" alt="">
+    <p id="lightboxCaption" class="lightbox-caption"></p>
+    <button type="button" id="lightboxNext" class="lightbox-nav lightbox-next" aria-label="Siguiente foto">
+      <i class="fa-solid fa-chevron-right"></i>
+    </button>
+  </div>
+
+  <!-- Pie de página -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="logo.png" alt="Logo Alto Refugio Internacional Comalcalco" loading="lazy">
+        <p>Un lugar de paz, restauración y comunidad en Comalcalco, Tabasco. ¡Bienvenidos a casa!</p>
+      </div>
+      <div class="footer-col">
+        <h4>Explorar</h4>
+        <ul>
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#nosotros">Quiénes Somos</a></li>
+          <li><a href="#horarios">Horarios</a></li>
+          <li><a href="#transmisiones">Transmisiones</a></li>
+          <li><a href="#galeria">Galería</a></li>
+          <li><a href="#eventos">Eventos</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Reuniones</h4>
+        <ul>
+          <li>Domingos · 10:00 AM</li>
+          <li>Miércoles · 7:00 PM</li>
+          <li>Viernes Ayuno · 9:00 AM</li>
+          <li>Viernes Vigilia · 9:00 PM</li>
+        </ul>
       </div>
     </div>
-  </section>
-
-  <footer>
-    <div class="container footer-content">
-      <p>&copy; 2026 Iglesia Alto Refugio Internacional Comalcalco. Todos los derechos reservados.</p>
+    <div class="footer-bottom">
+      <p>&copy; <span id="footerYear">2026</span> Iglesia Alto Refugio Internacional Comalcalco. Todos los derechos reservados.</p>
+      <p>Hecho con fe y servicio para nuestra comunidad.</p>
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <!-- WhatsApp flotante opcional (se activa desde admin.html al guardar número) -->
+  <a id="fabWhatsapp" class="fab-whatsapp hidden" href="https://wa.me/" target="_blank" rel="noopener noreferrer" aria-label="Escríbenos por WhatsApp">
+    <i class="fa-brands fa-whatsapp"></i>
+  </a>
 
-  <!-- Firebase JavaScript -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  <!-- Volver arriba -->
+  <button type="button" id="scrollTopBtn" class="fab-top" aria-label="Volver arriba">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyD78Ng04iACIPpdWIS-v-HB7ghWcvSlBrE",
-      authDomain: "iglesia-85904.firebaseapp.com",
-      projectId: "iglesia-85904",
-      storageBucket: "iglesia-85904.firebasestorage.app",
-      messagingSenderId: "847682760100",
-      appId: "1:847682760100:web:4a22f96cc56a9e7100e531"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const container = document.getElementById('eventos-container');
-    
-    onSnapshot(collection(db, "eventos"), (snapshot) => {
-      container.innerHTML = "";
-      if (snapshot.empty) {
-        container.innerHTML = "<p style='grid-column: 1/-1; text-align: center;'>No hay eventos programados actualmente.</p>";
-        return;
-      }
-      snapshot.forEach((doc) => {
-        const evento = doc.data();
-        const imgHTML = evento.imagen ? `<img src="${evento.imagen}" alt="${evento.titulo}">` : '';
-        container.innerHTML += `
-          <div class="card">
-            ${imgHTML}
-            <div class="event-date">${evento.fecha || 'PRÓXIMAMENTE'}</div>
-            <h3>${evento.titulo || 'Sin título'}</h3>
-            <p>${evento.descripcion || ''}</p>
-            <span class="badge"><i class="fa-regular fa-clock"></i> ${evento.horario || ''}</span>
-          </div>
-        `;
-      });
-    });
-  </script>
+  <script src="script.js" defer></script>
+  <script type="module" src="firebase-public.js"></script>
 </body>
 </html>

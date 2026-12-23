@@ -1,270 +1,356 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Administración - Alto Refugio Comalcalco</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.gstatic.com wss://*.firebaseio.com https://*.firebaseapp.com; frame-src https://*.firebaseapp.com https://www.youtube-nocookie.com https://www.youtube.com https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <title>Panel Pastoral - Alto Refugio Comalcalco</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    .admin-container { display: flex; min-height: 100vh; padding-top: 60px; }
-    .sidebar { width: 250px; background-color: var(--primary-color); color: white; padding: 2rem 1rem; }
-    .sidebar a { color: white; text-decoration: none; display: block; padding: 0.75rem 1rem; border-radius: 4px; margin-bottom: 0.5rem; }
-    .sidebar a:hover, .sidebar a.active { background-color: var(--secondary-color); color: var(--primary-color); font-weight: bold; }
-    .main-content { flex: 1; padding: 2rem; background-color: var(--bg-light); }
-    .login-modal { max-width: 400px; margin: 100px auto; }
-    .hidden { display: none !important; }
-    .btn-delete { background: var(--accent-color); color: white; border: none; padding: 0.4rem 0.8rem; border-radius: 4px; cursor: pointer; transition: 0.2s; }
-    .btn-delete:hover { opacity: 0.85; }
-    .event-item { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0; border-bottom: 1px solid #cbd5e1; gap: 1rem; }
+    .admin-layout { display: flex; min-height: 100vh; padding-top: var(--nav-height); }
+    .sidebar {
+      width: 270px;
+      background: #0b1224;
+      color: #f8fafc;
+      padding: 2rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+    .sidebar-user {
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      font-size: 0.8rem;
+      color: #bae6fd;
+      word-break: break-all;
+    }
+    .sidebar h3 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #94a3b8;
+      margin-bottom: 0.5rem;
+      padding-left: 0.75rem;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #cbd5e1;
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: var(--transition);
+    }
+    .tab-btn-label { display: flex; align-items: center; gap: 10px; }
+    .tab-count {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      font-size: 0.72rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+    .tab-btn:hover, .tab-btn.active { background: #0ea5e9; color: #ffffff; }
+    .tab-btn.active .tab-count { background: rgba(255, 255, 255, 0.25); }
+    .logout-btn { margin-top: auto; color: #fda4af; }
+    .logout-btn:hover { background: #e11d48; color: #ffffff; }
+    .admin-main { flex: 1; padding: 2.25rem; background: var(--bg-alt); }
+    .login-box { max-width: 420px; margin: 130px auto 40px; }
+    .event-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--card-border);
+      gap: 1rem;
+    }
+    .event-row:last-child { border-bottom: none; }
     .event-info { display: flex; align-items: center; gap: 1rem; }
-    .event-thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 4px; background: #e2e8f0; }
+    .event-meta { font-size: 0.85rem; color: var(--text-light); }
+    .event-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 10px; background: var(--bg-alt); flex-shrink: 0; }
+    .event-thumb-empty { display: flex; align-items: center; justify-content: center; color: var(--text-light); border: 1px dashed var(--card-border); }
+    .video-badge-thumb { display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 1.4rem; }
+    .video-badge-thumb.yt { background: #dc2626; }
+    .video-badge-thumb.fb { background: #1877f2; }
+    .video-preview-label { font-size: 0.82rem; font-weight: 700; color: var(--sky-500); margin-bottom: 0.5rem; }
+    .upload-preview { max-width: 240px; max-height: 150px; object-fit: cover; border-radius: 10px; margin-top: 0.75rem; border: 1px solid var(--card-border); }
+    .btn-delete {
+      background: rgba(225, 29, 72, 0.1);
+      color: var(--rose-600);
+      border: 1px solid rgba(225, 29, 72, 0.25);
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    .btn-delete:hover { background: #dc2626; color: #ffffff; border-color: #dc2626; }
+    .msg-card {
+      padding: 1.25rem;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      margin-bottom: 1rem;
+      background: var(--bg-main);
+    }
+    .msg-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .msg-contact { color: var(--text-light); font-size: 0.86rem; }
+    .msg-body { margin: 0.55rem 0; color: var(--text-dark); white-space: pre-wrap; word-break: break-word; }
+    .msg-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; gap: 0.75rem; flex-wrap: wrap; }
+    .msg-date { color: var(--text-light); }
+    .msg-tag { background: rgba(14, 165, 233, 0.14); color: var(--sky-500); padding: 0.2rem 0.7rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+    .search-input { max-width: 280px; }
+    @media (max-width: 820px) {
+      .admin-layout { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; padding: 1rem; }
+      .sidebar h3, .sidebar-user { display: none; }
+      .logout-btn { margin-top: 0; }
+      .admin-main { padding: 1.25rem; }
+      .search-input { max-width: 100%; }
+    }
   </style>
 </head>
 <body>
 
-  <!-- Encabezado Admin -->
   <header class="navbar">
-    <div class="logo">
-    <img src="logo.png" alt="Logo" style="height: 60px; width: auto; object-fit: contain;">
-    <span>Alto Refugio Comalcalco</span>
-  </div>
-    <a href="index.html" class="btn-secondary" style="color: var(--primary-color); border-color: var(--primary-color);">Ver Sitio Web</a>
+    <a href="index.html" class="logo">
+      <img src="logo.png" alt="Logo Alto Refugio" class="logo-img">
+      <div class="logo-text">
+        <span class="logo-title">Alto Refugio</span>
+        <span class="logo-subtitle">Panel Administrativo</span>
+      </div>
+    </a>
+    <div class="nav-actions">
+      <button type="button" class="theme-toggle" id="themeToggle" aria-label="Cambiar a modo oscuro">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <a href="index.html" class="btn-primary btn-sm"><i class="fa-solid fa-globe"></i> Ver Sitio</a>
+    </div>
   </header>
 
-  <!-- Formulario de Acceso -->
-  <div id="loginSection" class="container">
-    <div class="card login-modal">
-      <h2 style="text-align: center; margin-bottom: 1.5rem;">Acceso Administrador</h2>
+  <!-- Acceso Administrador -->
+  <main id="loginSection" class="container">
+    <div class="card login-box">
+      <div style="text-align: center; margin-bottom: 1.5rem;">
+        <div class="card-icon-box" style="margin: 0 auto 1rem;">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h2>Acceso Pastoral</h2>
+        <p style="color: var(--text-light); font-size: 0.9rem;">Inicia sesión con tu cuenta de administrador</p>
+      </div>
       <form id="loginForm">
         <div class="form-group">
-          <label>Correo Electrónico</label>
-          <input type="email" id="adminUser" placeholder="" required>
+          <label for="adminUser">Correo Electrónico</label>
+          <input type="email" id="adminUser" required autocomplete="username">
         </div>
         <div class="form-group">
-          <label>Contraseña</label>
-          <input type="password" id="adminPass" placeholder="" required>
+          <label for="adminPass">Contraseña</label>
+          <input type="password" id="adminPass" required autocomplete="current-password">
         </div>
-        <button type="submit" class="btn-primary btn-block">Ingresar al Panel</button>
+        <button type="submit" id="loginSubmitBtn" class="btn-primary btn-block">
+          <i class="fa-solid fa-right-to-bracket"></i> Ingresar al Panel
+        </button>
       </form>
-      <div id="loginError" style="color: var(--accent-color); margin-top: 1rem; text-align: center;"></div>
+      <div id="loginError" class="form-status error" role="alert"></div>
     </div>
-  </div>
+  </main>
 
-  <!-- Panel Administrador -->
-  <div id="adminPanel" class="admin-container hidden">
-    <aside class="sidebar">
-      <h3>Menú Admin</h3>
-      <br>
-      <a href="#" class="active"><i class="fa-solid fa-calendar-plus"></i> Gestionar Eventos</a>
-      <a href="#" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión</a>
+  <!-- Panel Principal -->
+  <div id="adminPanel" class="admin-layout hidden">
+    <aside class="sidebar" aria-label="Menú de administración">
+      <div class="sidebar-user">
+        <i class="fa-solid fa-user-shield"></i> <span id="adminEmailBadge">Administrador</span>
+      </div>
+      <h3>Gestión</h3>
+      <button type="button" class="tab-btn active" data-tab="tabEventos">
+        <span class="tab-btn-label"><i class="fa-solid fa-calendar-plus"></i> Eventos</span>
+        <span class="tab-count" id="eventsCount">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabVideos">
+        <span class="tab-btn-label"><i class="fa-brands fa-youtube"></i> Videos / Prédicas</span>
+        <span class="tab-count" id="videosCount">0</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabVivo">
+        <span class="tab-btn-label"><i class="fa-solid fa-tower-broadcast"></i> Banner En Vivo</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabMensajes">
+        <span class="tab-btn-label"><i class="fa-solid fa-inbox"></i> Mensajes</span>
+        <span class="tab-count" id="messagesCount">0</span>
+      </button>
+      <button type="button" class="tab-btn logout-btn" id="logoutBtn">
+        <span class="tab-btn-label"><i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión</span>
+      </button>
     </aside>
 
-    <main class="main-content">
-      <h2>Gestión de Eventos - Alto Refugio Comalcalco</h2>
-      <br>
-      
-      <!-- Formulario para publicar evento -->
-      <div class="card">
-        <h3>Publicar Nuevo Evento</h3>
-        <br>
-        <form id="newEventForm">
-          <div class="grid grid-2">
-            <div class="form-group">
-              <label>Título del Evento</label>
-              <input type="text" id="eventTitle" placeholder="Ej: Noche de Adoración" required>
+    <main class="admin-main">
+      <!-- PESTAÑA 1: EVENTOS -->
+      <section id="tabEventos" class="tab-content">
+        <div class="card" style="margin-bottom: 1.75rem;">
+          <h3>Publicar Nuevo Evento</h3>
+          <p class="contact-lead">Se reflejará al instante en la página principal.</p>
+          <form id="newEventForm">
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label for="eventTitle">Título del Evento</label>
+                <input type="text" id="eventTitle" placeholder="Ej: Noche de Adoración" maxlength="100" required>
+              </div>
+              <div class="form-group">
+                <label for="eventDate">Fecha</label>
+                <input type="text" id="eventDate" placeholder="Ej: 15 NOV" maxlength="40" required>
+              </div>
+            </div>
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label for="eventTime">Horario</label>
+                <input type="text" id="eventTime" placeholder="Ej: 7:00 PM" maxlength="50" required>
+              </div>
+              <div class="form-group">
+                <label for="eventImageFile">Subir imagen (JPG/PNG/WebP, máx. 5 MB)</label>
+                <input type="file" id="eventImageFile" accept="image/jpeg,image/png,image/webp,image/gif">
+              </div>
             </div>
             <div class="form-group">
-              <label>Fecha</label>
-              <input type="text" id="eventDate" placeholder="Ej: 15 OCT" required>
-            </div>
-          </div>
-          <div class="grid grid-2">
-            <div class="form-group">
-              <label>Horario</label>
-              <input type="text" id="eventTime" placeholder="Ej: 7:00 PM" required>
+              <label for="eventImageUrl">O pegar URL segura de imagen (https://...)</label>
+              <input type="url" id="eventImageUrl" placeholder="https://ejemplo.com/foto.jpg">
+              <img id="imagePreview" class="upload-preview hidden" alt="Vista previa de imagen">
             </div>
             <div class="form-group">
-              <label>Opción A: Subir imagen desde tu equipo (Recomendado)</label>
-              <input type="file" id="eventImageFile" accept="image/*">
+              <label for="eventDesc">Descripción</label>
+              <textarea id="eventDesc" placeholder="Detalles de la actividad..." rows="3" maxlength="800" required></textarea>
             </div>
-          </div>
-          <div class="form-group">
-            <label>Opción B: Pegar enlace/URL de foto (Facebook u otros)</label>
-            <input type="url" id="eventImageUrl" placeholder="https://ejemplo.com/foto.jpg">
-          </div>
-          <div class="form-group">
-            <label>Descripción</label>
-            <textarea id="eventDesc" placeholder="Detalles de la actividad..." rows="3" required></textarea>
-          </div>
-          <button type="submit" id="submitBtn" class="btn-primary">Publicar Evento</button>
-        </form>
-      </div>
-
-      <br>
-
-      <!-- Lista de Eventos Publicados -->
-      <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <h3>Eventos Publicados</h3>
-          <small style="color: var(--text-light);">Elimina los eventos pasados con un clic</small>
+            <button type="submit" id="submitBtn" class="btn-primary">
+              <i class="fa-solid fa-plus"></i> Publicar Evento
+            </button>
+          </form>
         </div>
-        <div id="eventsList">Cargando eventos...</div>
-      </div>
+
+        <div class="card">
+          <h3>Eventos Publicados</h3>
+          <p class="contact-lead">Administra o elimina eventos pasados.</p>
+          <div id="eventsList">Cargando eventos...</div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 2: VIDEOS Y PRÉDICAS (YOUTUBE + FACEBOOK) -->
+      <section id="tabVideos" class="tab-content hidden">
+        <div class="card" style="margin-bottom: 1.75rem;">
+          <h3>Agregar Transmisión o Prédica</h3>
+          <p class="contact-lead">Pega cualquier enlace público de <strong>YouTube</strong> o <strong>Facebook Live / Video</strong>. Se detecta y reproduce automáticamente en el sitio.</p>
+          <form id="newVideoForm">
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label for="videoTitle">Título del Video o Prédica</label>
+                <input type="text" id="videoTitle" placeholder="Ej: Dios es nuestro refugio" maxlength="120" required>
+              </div>
+              <div class="form-group">
+                <label for="videoDate">Fecha (opcional)</label>
+                <input type="text" id="videoDate" placeholder="Ej: Domingo 15 NOV" maxlength="40">
+              </div>
+            </div>
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label for="videoSpeaker">Predicador o Serie (opcional)</label>
+                <input type="text" id="videoSpeaker" placeholder="Ej: Reunión Dominical" maxlength="80">
+              </div>
+              <div class="form-group">
+                <label for="videoUrl">Enlace de YouTube o Facebook</label>
+                <input type="url" id="videoUrl" placeholder="https://www.youtube.com/watch?v=... o https://www.facebook.com/.../videos/..." required>
+              </div>
+            </div>
+            <div id="videoPreviewBox" class="hidden" style="max-width: 480px; margin-bottom: 1.25rem;"></div>
+            <button type="submit" id="videoSubmitBtn" class="btn-primary">
+              <i class="fa-solid fa-plus"></i> Agregar Video
+            </button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Videos Publicados</h3>
+          <p class="contact-lead">Los visitantes pueden filtrarlos entre YouTube y Facebook Live.</p>
+          <div id="videosListAdmin">Cargando videos...</div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 3: BANNER EN VIVO -->
+      <section id="tabVivo" class="tab-content hidden">
+        <div class="card">
+          <h3>Banner de Transmisión En Vivo y Contacto Rápido</h3>
+          <p class="contact-lead">Muestra una barra roja pulsante arriba de toda la web cuando estén transmitiendo. Si pegas enlaces de videos directos, también aparecen automáticamente en el reproductor.</p>
+          <form id="liveConfigForm">
+            <div class="form-group">
+              <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" id="liveActivo" style="width: 20px; height: 20px;">
+                <span>Activar banner "EN VIVO" en la página principal</span>
+              </label>
+            </div>
+            <div class="form-group">
+              <label for="liveMensaje">Mensaje del Banner</label>
+              <input type="text" id="liveMensaje" maxlength="180" placeholder="Ej: ¡Estamos EN VIVO! Únete a nuestra Reunión Dominical.">
+            </div>
+            <div class="form-group">
+              <label for="liveEnlace">Enlace Principal (YouTube Live o canal)</label>
+              <input type="url" id="liveEnlace" value="https://www.youtube.com/@ALTOREFUGIOINTERNACIONALCOMALC">
+            </div>
+            <div class="form-group">
+              <label for="liveFbEnlace">Enlace de Facebook Live (opcional)</label>
+              <input type="url" id="liveFbEnlace" placeholder="https://www.facebook.com/.../videos/...">
+            </div>
+            <div class="form-group">
+              <label for="churchWhatsapp">Número de WhatsApp de la iglesia (opcional, activa botón flotante)</label>
+              <input type="tel" id="churchWhatsapp" maxlength="20" placeholder="Ej: 529331234567 (con lada de país 52)">
+            </div>
+            <button type="submit" class="btn-primary">
+              <i class="fa-solid fa-floppy-disk"></i> Guardar Configuración
+            </button>
+          </form>
+          <div id="liveSaveStatus" class="form-status" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- PESTAÑA 3: MENSAJES Y ORACIÓN -->
+      <section id="tabMensajes" class="tab-content hidden">
+        <div class="card">
+          <div class="panel-header">
+            <div>
+              <h3>Mensajes y Peticiones de Oración</h3>
+              <p class="contact-lead" style="margin-bottom: 0;">Enviados desde el formulario de contacto del sitio.</p>
+            </div>
+            <div class="form-group search-input" style="margin-bottom: 0;">
+              <label for="msgSearch" class="sr-only">Buscar mensajes</label>
+              <input type="search" id="msgSearch" placeholder="Buscar por nombre o palabra...">
+            </div>
+          </div>
+          <div id="messagesList">Cargando mensajes...</div>
+        </div>
+      </section>
     </main>
   </div>
 
-  <!-- Script Firebase con Firestore y Storage Integrados -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
-
-    // Configuración oficial de tu proyecto
-    const firebaseConfig = {
-      apiKey: "AIzaSyD78Ng04iACIPpdWIS-v-HB7ghWcvSlBrE",
-      authDomain: "iglesia-85904.firebaseapp.com",
-      projectId: "iglesia-85904",
-      storageBucket: "iglesia-85904.firebasestorage.app",
-      messagingSenderId: "847682760100",
-      appId: "1:847682760100:web:4a22f96cc56a9e7100e531",
-      measurementId: "G-PETMDZBL8W"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const storage = getStorage(app);
-
-    const loginForm = document.getElementById('loginForm');
-    const loginSection = document.getElementById('loginSection');
-    const adminPanel = document.getElementById('adminPanel');
-    const loginError = document.getElementById('loginError');
-    const logoutBtn = document.getElementById('logoutBtn');
-    const newEventForm = document.getElementById('newEventForm');
-    const eventsList = document.getElementById('eventsList');
-    const submitBtn = document.getElementById('submitBtn');
-
-    // Detector de Sesión
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        loginSection.classList.add('hidden');
-        adminPanel.classList.remove('hidden');
-        cargarEventosAdmin();
-      } else {
-        adminPanel.classList.add('hidden');
-        loginSection.classList.remove('hidden');
-      }
-    });
-
-    // Iniciar Sesión
-    loginForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('adminUser').value.trim();
-      const pass = document.getElementById('adminPass').value;
-
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-        loginError.textContent = "";
-      } catch (error) {
-        loginError.textContent = "Datos incorrectos. Revisa tu correo o contraseña.";
-      }
-    });
-
-    // Cerrar Sesión
-    if (logoutBtn) {
-      logoutBtn.addEventListener('click', () => signOut(auth));
-    }
-
-    // Publicar Evento (Procesa archivo local o enlace externo)
-    if (newEventForm) {
-      newEventForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        
-        const fileInput = document.getElementById('eventImageFile');
-        const urlInput = document.getElementById('eventImageUrl').value.trim();
-        const file = fileInput.files[0];
-        let imageUrl = "";
-
-        submitBtn.disabled = true;
-        submitBtn.textContent = "Subiendo imagen y guardando...";
-
-        try {
-          // 1. Si el usuario seleccionó un archivo local, subir a Firebase Storage
-          if (file) {
-            const storageRef = ref(storage, `eventos/${Date.now()}_${file.name}`);
-            const snapshot = await uploadBytes(storageRef, file);
-            imageUrl = await getDownloadURL(snapshot.ref);
-          } 
-          // 2. Si no hay archivo pero pegó una URL, usar esa URL
-          else if (urlInput !== "") {
-            imageUrl = urlInput;
-          }
-
-          // 3. Guardar el documento en la base de datos Firestore
-          await addDoc(collection(db, "eventos"), {
-            titulo: document.getElementById('eventTitle').value,
-            fecha: document.getElementById('eventDate').value,
-            horario: document.getElementById('eventTime').value,
-            imagen: imageUrl,
-            descripcion: document.getElementById('eventDesc').value
-          });
-
-          newEventForm.reset();
-          alert("¡Evento publicado con éxito!");
-        } catch (error) {
-          alert("Error al subir imagen o publicar evento: " + error.message);
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = "Publicar Evento";
-        }
-      });
-    }
-
-    // Cargar Lista de Eventos en Tiempo Real
-    function cargarEventosAdmin() {
-      onSnapshot(collection(db, "eventos"), (snapshot) => {
-        eventsList.innerHTML = "";
-        if (snapshot.empty) {
-          eventsList.innerHTML = "<p>No hay eventos registrados actualmente.</p>";
-          return;
-        }
-        
-        snapshot.forEach((docSnap) => {
-          const ev = docSnap.data();
-          const imgTag = ev.imagen 
-            ? `<img src="${ev.imagen}" class="event-thumb" alt="Foto">` 
-            : `<div class="event-thumb" style="display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:#aaa;">Sin foto</div>`;
-
-          const div = document.createElement('div');
-          div.className = "event-item";
-          div.innerHTML = `
-            <div class="event-info">
-              ${imgTag}
-              <div>
-                <strong>${ev.titulo}</strong>
-                <div style="font-size: 0.85rem; color: #64748b;">${ev.fecha} — ${ev.horario}</div>
-              </div>
-            </div>
-            <button class="btn-delete" data-id="${docSnap.id}">
-              <i class="fa-solid fa-trash-can"></i> Eliminar
-            </button>
-          `;
-          eventsList.appendChild(div);
-        });
-
-        // Evento para eliminar
-        document.querySelectorAll('.btn-delete').forEach(btn => {
-          btn.addEventListener('click', async (e) => {
-            const id = e.currentTarget.getAttribute('data-id');
-            if (confirm("¿Confirmas que deseas eliminar este evento?")) {
-              await deleteDoc(doc(db, "eventos", id));
-            }
-          });
-        });
-      });
-    }
-  </script>
+  <script src="script.js" defer></script>
+  <script type="module" src="firebase-admin.js"></script>
 </body>
 </html>
