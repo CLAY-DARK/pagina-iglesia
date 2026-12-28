@@ -26,6 +26,10 @@ document.addEventListener('DOMContentLoaded', () => {
   inicializarVersiculo();
   inicializarGaleria();
   inicializarCalendario();
+  inicializarMinisterios();
+  inicializarCopiarDireccion();
+  inicializarCompartirSitio();
+  inicializarBarraProgreso();
   inicializarBotonSubir();
   inicializarReveal();
   actualizarAnioFooter();
@@ -270,26 +274,30 @@ function inicializarProximaReunion() {
     { day: 5, hour: 9, label: 'Oración y Ayuno · Viernes 9:00 AM', cardId: 'card-viernes' }
   ];
 
-  // Obtener día y hora en zona horaria de Tabasco (America/Mexico_City)
+  // Obtener día, hora y minuto en zona horaria de Tabasco (America/Mexico_City)
   let nowDay = new Date().getDay();
   let nowHour = new Date().getHours();
+  let nowMinute = new Date().getMinutes();
   try {
     const parts = new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/Mexico_City',
       weekday: 'short',
       hour: 'numeric',
+      minute: 'numeric',
       hour12: false
     }).formatToParts(new Date());
     const mapDay = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
     const wd = parts.find(p => p.type === 'weekday')?.value;
     const hr = parts.find(p => p.type === 'hour')?.value;
+    const min = parts.find(p => p.type === 'minute')?.value;
     if (wd && wd in mapDay) nowDay = mapDay[wd];
     if (hr !== undefined) nowHour = parseInt(hr, 10) % 24;
+    if (min !== undefined) nowMinute = parseInt(min, 10) || 0;
   } catch { /* fallback a hora del navegador */ }
 
   let best = reuniones[0];
   let bestDiff = Infinity;
-  const nowMinutes = nowDay * 24 * 60 + nowHour * 60;
+  const nowMinutes = nowDay * 24 * 60 + nowHour * 60 + nowMinute;
 
   reuniones.forEach((r) => {
     const targetMinutes = r.day * 24 * 60 + r.hour * 60;
@@ -471,6 +479,7 @@ function inicializarGaleria() {
   const lightbox = document.getElementById('lightbox');
   const lightboxImg = document.getElementById('lightboxImg');
   const lightboxCaption = document.getElementById('lightboxCaption');
+  const lightboxCounter = document.getElementById('lightboxCounter');
   const closeBtn = document.getElementById('lightboxClose');
   const prevBtn = document.getElementById('lightboxPrev');
   const nextBtn = document.getElementById('lightboxNext');
@@ -486,6 +495,7 @@ function inicializarGaleria() {
     lightboxImg.src = img.src;
     lightboxImg.alt = caption;
     if (lightboxCaption) lightboxCaption.textContent = caption;
+    if (lightboxCounter) lightboxCounter.textContent = `${current + 1} / ${items.length}`;
     lightbox.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
     if (closeBtn) closeBtn.focus();
@@ -580,8 +590,8 @@ function inicializarCalendario() {
         'BEGIN:VEVENT',
         `UID:${Date.now()}-${day}@altorefugiocomalcalco.site`,
         `DTSTAMP:${toIcsLocal(new Date())}`,
-        `DTSTART:${toIcsLocal(start)}`,
-        `DTEND:${toIcsLocal(end)}`,
+        `DTSTART;TZID=America/Mexico_City:${toIcsLocal(start)}`,
+        `DTEND;TZID=America/Mexico_City:${toIcsLocal(end)}`,
         `RRULE:FREQ=WEEKLY;BYDAY=${dayCode}`,
         `SUMMARY:${title} - Alto Refugio Comalcalco`,
         'LOCATION:Reforma Norte #508, Comalcalco, Tabasco, MX',
@@ -607,7 +617,120 @@ function inicializarCalendario() {
 }
 
 // ==========================================================================
-// 11. Botón flotante para volver arriba
+// 11. Botones "Quiero participar" en Ministerios
+// ==========================================================================
+function inicializarMinisterios() {
+  const buttons = document.querySelectorAll('.ministry-join-btn[data-ministry]');
+  const tipoSelect = document.getElementById('tipoMensaje');
+  const msgTextarea = document.getElementById('mensaje');
+  const nombreInput = document.getElementById('nombre');
+  const contactSection = document.getElementById('contacto');
+
+  if (!buttons.length) return;
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const ministry = btn.getAttribute('data-ministry') || '';
+      if (tipoSelect) {
+        tipoSelect.value = 'Unirme a un ministerio';
+      }
+      if (msgTextarea) {
+        msgTextarea.value = `Hola, me gustaría recibir información para participar en el ministerio de ${ministry}.`;
+      }
+      if (contactSection) {
+        contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      if (nombreInput) {
+        setTimeout(() => nombreInput.focus({ preventScroll: true }), 450);
+      }
+      if (window.mostrarToast) {
+        window.mostrarToast(`Completa tus datos para unirte a ${ministry}`, 'info');
+      }
+    });
+  });
+}
+
+// ==========================================================================
+// 13. Copiar dirección de la iglesia
+// ==========================================================================
+function inicializarCopiarDireccion() {
+  const btn = document.getElementById('copyAddressBtn');
+  if (!btn) return;
+  const address = 'Reforma Norte #508 (a un costado de la Clínica Los Ángeles), Comalcalco, Tabasco, MX';
+
+  btn.addEventListener('click', async () => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(address);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = address;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      if (window.mostrarToast) {
+        window.mostrarToast('Dirección copiada al portapapeles', 'success');
+      }
+    } catch {
+      if (window.mostrarToast) {
+        window.mostrarToast('No se pudo copiar la dirección', 'error');
+      }
+    }
+  });
+}
+
+// ==========================================================================
+// 13b. Compartir página web
+// ==========================================================================
+function inicializarCompartirSitio() {
+  const btn = document.getElementById('shareSiteBtn');
+  if (!btn) return;
+
+  btn.addEventListener('click', async () => {
+    const shareUrl = 'https://altorefugiocomalcalco.site/';
+    const shareData = {
+      title: 'Iglesia Alto Refugio Internacional Comalcalco',
+      text: 'Te invito a conocer Iglesia Alto Refugio Comalcalco: horarios, transmisiones en vivo y eventos.',
+      url: shareUrl
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch { /* usuario canceló */ }
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      if (window.mostrarToast) window.mostrarToast('Enlace de la página copiado', 'success');
+    } catch {
+      if (window.mostrarToast) window.mostrarToast('No se pudo copiar el enlace', 'error');
+    }
+  });
+}
+
+// ==========================================================================
+// 14. Barra de progreso de lectura
+// ==========================================================================
+function inicializarBarraProgreso() {
+  const bar = document.getElementById('scrollProgress');
+  if (!bar) return;
+
+  const update = () => {
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+    bar.style.width = `${pct}%`;
+  };
+
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+}
+
+// ==========================================================================
+// 15. Botón flotante para volver arriba
 // ==========================================================================
 function inicializarBotonSubir() {
   const btn = document.getElementById('scrollTopBtn');

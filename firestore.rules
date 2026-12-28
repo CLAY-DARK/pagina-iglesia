@@ -18,7 +18,10 @@ service cloud.firestore {
         && request.resource.data.titulo.size() > 0
         && request.resource.data.titulo.size() <= 100
         && request.resource.data.descripcion is string
-        && request.resource.data.descripcion.size() <= 800;
+        && request.resource.data.descripcion.size() <= 800
+        && (!('fecha' in request.resource.data) || (request.resource.data.fecha is string && request.resource.data.fecha.size() <= 60))
+        && (!('horario' in request.resource.data) || (request.resource.data.horario is string && request.resource.data.horario.size() <= 60))
+        && (!('imagen' in request.resource.data) || (request.resource.data.imagen is string && request.resource.data.imagen.size() <= 1000));
       allow delete: if isAdmin();
     }
 
@@ -41,9 +44,10 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Mensajes y peticiones: visitantes pueden crear con validación; solo admin puede leer/borrar
+    // Mensajes y peticiones: visitantes pueden crear con validación estricta; solo admin puede leer/actualizar/borrar
     match /mensajes/{messageId} {
       allow create: if request.resource.data.keys().hasAll(['nombre', 'contacto', 'mensaje'])
+        && request.resource.data.keys().hasOnly(['nombre', 'contacto', 'tipo', 'mensaje', 'fecha', 'creadoEn', 'atendido'])
         && request.resource.data.nombre is string
         && request.resource.data.nombre.size() >= 2
         && request.resource.data.nombre.size() <= 100
@@ -52,7 +56,9 @@ service cloud.firestore {
         && request.resource.data.contacto.size() <= 120
         && request.resource.data.mensaje is string
         && request.resource.data.mensaje.size() >= 5
-        && request.resource.data.mensaje.size() <= 1500;
+        && request.resource.data.mensaje.size() <= 1500
+        && (!('tipo' in request.resource.data) || (request.resource.data.tipo is string && request.resource.data.tipo.size() <= 60))
+        && (!('atendido' in request.resource.data) || request.resource.data.atendido == false);
       allow read, update, delete: if isAdmin();
     }
 

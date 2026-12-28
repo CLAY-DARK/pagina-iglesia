@@ -185,12 +185,42 @@ const featuredTitle = document.getElementById('featuredPlayerTitle');
 const featuredDesc = document.getElementById('featuredPlayerDesc');
 const featuredOpenLink = document.getElementById('featuredPlayerOpen');
 const featuredAltLink = document.getElementById('featuredPlayerAlt');
+const featuredShareBtn = document.getElementById('featuredPlayerShare');
 const featuredPlatformNote = document.getElementById('featuredPlatformNote');
 const videosGrid = document.getElementById('videos-container');
+const videoSearchInput = document.getElementById('videoSearchInput');
 
 let allVideos = [];
 let activePlatform = 'todos';
+let videoSearchQuery = '';
 let selectedVideoId = null;
+
+if (featuredShareBtn) {
+  featuredShareBtn.addEventListener('click', async () => {
+    const videoUrl = featuredOpenLink?.href || YOUTUBE_CHANNEL_URL;
+    const videoTitle = featuredTitle?.textContent?.trim() || 'Transmisión Alto Refugio Comalcalco';
+    const text = `Mira "${videoTitle}" de Iglesia Alto Refugio Internacional Comalcalco: ${videoUrl}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: videoTitle, text, url: videoUrl });
+        return;
+      } catch { /* usuario canceló */ }
+    }
+    try {
+      await navigator.clipboard.writeText(videoUrl);
+      if (window.mostrarToast) window.mostrarToast('Enlace de la prédica copiado', 'success');
+    } catch {
+      if (window.mostrarToast) window.mostrarToast('No se pudo copiar el enlace', 'error');
+    }
+  });
+}
+
+if (videoSearchInput) {
+  videoSearchInput.addEventListener('input', () => {
+    videoSearchQuery = videoSearchInput.value.trim().toLowerCase();
+    renderStreamSection();
+  });
+}
 
 streamTabs.forEach((tab) => {
   tab.addEventListener('click', () => {
@@ -247,8 +277,14 @@ function renderPlaceholder(platform) {
 function renderStreamSection() {
   if (!featuredFrame) return;
 
-  // Filtrar videos guardados en Firestore según pestaña activa
-  const filtered = allVideos.filter((v) => activePlatform === 'todos' || v.parsed?.platform === activePlatform);
+  // Filtrar videos guardados en Firestore según pestaña activa y búsqueda
+  const filtered = allVideos.filter((v) => {
+    const matchesPlatform = activePlatform === 'todos' || v.parsed?.platform === activePlatform;
+    if (!matchesPlatform) return false;
+    if (!videoSearchQuery) return true;
+    return [v.titulo, v.predicador, v.fecha]
+      .some((field) => String(field || '').toLowerCase().includes(videoSearchQuery));
+  });
 
   // Elegir video destacado en el reproductor principal
   let current = null;
@@ -475,9 +511,12 @@ if (featuredFrame) {
 }
 
 // ==========================================================================
-// 3. Eventos en tiempo real (100% libre de XSS)
+// 3. Eventos en tiempo real (100% libre de XSS + Buscador)
 // ==========================================================================
 const eventsContainer = document.getElementById('eventos-container');
+const eventSearchInput = document.getElementById('eventSearchInput');
+let allEvents = [];
+let eventSearchQuery = '';
 
 function renderEventsEmpty(title, subtitle, showSocial = true) {
   eventsContainer.innerHTML = '';
@@ -559,37 +598,94 @@ function createEventCard(evento) {
 
   body.append(h3, desc);
 
+  const footerRow = document.createElement('div');
+  footerRow.className = 'event-footer-row';
+
   if (typeof evento.horario === 'string' && evento.horario.trim()) {
     const timeBadge = document.createElement('span');
     timeBadge.className = 'badge';
     const clockIcon = document.createElement('i');
     clockIcon.className = 'fa-regular fa-clock';
     timeBadge.append(clockIcon, document.createTextNode(` ${evento.horario.trim()}`));
-    body.appendChild(timeBadge);
+    footerRow.appendChild(timeBadge);
   }
+
+  const shareBtn = document.createElement('button');
+  shareBtn.type = 'button';
+  shareBtn.className = 'btn-event-share';
+  const shareIcon = document.createElement('i');
+  shareIcon.className = 'fa-solid fa-share-nodes';
+  shareBtn.append(shareIcon, document.createTextNode(' Compartir'));
+  shareBtn.addEventListener('click', async () => {
+    const fechaTxt = typeof evento.fecha === 'string' && evento.fecha.trim() ? ` (${evento.fecha.trim()})` : '';
+    const shareText = `Te invito a "${titleText}"${fechaTxt} en Iglesia Alto Refugio Internacional Comalcalco.\n${window.location.origin}/#eventos`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: titleText, text: shareText, url: `${window.location.origin}/#eventos` });
+        return;
+      } catch { /* usuario canceló */ }
+    }
+    try {
+      await navigator.clipboard.writeText(shareText);
+      if (window.mostrarToast) window.mostrarToast('Invitación del evento copiada', 'success');
+    } catch {
+      if (window.mostrarToast) window.mostrarToast('No se pudo compartir automáticamente', 'error');
+    }
+  });
+  footerRow.appendChild(shareBtn);
+  body.appendChild(footerRow);
 
   card.append(media, body);
   return card;
+}
+
+function renderEventsList() {
+  if (!eventsContainer) return;
+  eventsContainer.innerHTML = '';
+
+  if (allEvents.length === 0) {
+    renderEventsEmpty(
+      'No hay eventos especiales por ahora',
+      'Te esperamos en nuestras reuniones semanales o revisa nuestras redes para próximas actividades.'
+    );
+    return;
+  }
+
+  const filtered = allEvents.filter((ev) => {
+    if (!eventSearchQuery) return true;
+    return [ev.titulo, ev.fecha, ev.horario, ev.descripcion]
+      .some((v) => String(v || '').toLowerCase().includes(eventSearchQuery));
+  });
+
+  if (filtered.length === 0) {
+    renderEventsEmpty(
+      'No se encontraron eventos',
+      'Prueba con otra palabra clave o borra el filtro de búsqueda.',
+      false
+    );
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  filtered.forEach((ev) => {
+    fragment.appendChild(createEventCard(ev));
+  });
+  eventsContainer.appendChild(fragment);
+}
+
+if (eventSearchInput) {
+  eventSearchInput.addEventListener('input', () => {
+    eventSearchQuery = eventSearchInput.value.trim().toLowerCase();
+    renderEventsList();
+  });
 }
 
 if (eventsContainer) {
   onSnapshot(
     collection(db, "eventos"),
     (snapshot) => {
-      eventsContainer.innerHTML = '';
-      if (snapshot.empty) {
-        renderEventsEmpty(
-          'No hay eventos especiales por ahora',
-          'Te esperamos en nuestras reuniones semanales o revisa nuestras redes para próximas actividades.'
-        );
-        return;
-      }
-
-      const fragment = document.createDocumentFragment();
-      snapshot.forEach((docSnap) => {
-        fragment.appendChild(createEventCard(docSnap.data()));
-      });
-      eventsContainer.appendChild(fragment);
+      allEvents = snapshot.docs.map((docSnap) => docSnap.data());
+      renderEventsList();
     },
     () => {
       renderEventsEmpty(
@@ -663,6 +759,7 @@ if (contactForm && formStatus) {
         contacto,
         tipo,
         mensaje,
+        atendido: false,
         fecha: new Date().toLocaleString('es-MX', {
           timeZone: 'America/Mexico_City',
           dateStyle: 'medium',

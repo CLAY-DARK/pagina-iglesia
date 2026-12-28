@@ -9,6 +9,7 @@ import {
   getFirestore,
   collection,
   addDoc,
+  updateDoc,
   deleteDoc,
   doc,
   setDoc,
@@ -22,7 +23,8 @@ import {
   getStorage,
   ref,
   uploadBytes,
-  getDownloadURL
+  getDownloadURL,
+  deleteObject
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
 const firebaseConfig = {
@@ -154,6 +156,8 @@ const adminPanel = document.getElementById('adminPanel');
 const loginError = document.getElementById('loginError');
 const logoutBtn = document.getElementById('logoutBtn');
 const newEventForm = document.getElementById('newEventForm');
+const eventFormTitle = document.getElementById('eventFormTitle');
+const cancelEditEventBtn = document.getElementById('cancelEditEventBtn');
 const eventImageFile = document.getElementById('eventImageFile');
 const eventImageUrl = document.getElementById('eventImageUrl');
 const imagePreview = document.getElementById('imagePreview');
@@ -169,14 +173,21 @@ const videosCount = document.getElementById('videosCount');
 const messagesList = document.getElementById('messagesList');
 const messagesCount = document.getElementById('messagesCount');
 const msgSearch = document.getElementById('msgSearch');
+const msgFilterStatus = document.getElementById('msgFilterStatus');
 const liveConfigForm = document.getElementById('liveConfigForm');
 const liveSaveStatus = document.getElementById('liveSaveStatus');
+const statEvents = document.getElementById('statEvents');
+const statVideos = document.getElementById('statVideos');
+const statPendingMsgs = document.getElementById('statPendingMsgs');
+const statLiveState = document.getElementById('statLiveState');
 
 let unsubEventos = null;
 let unsubVideos = null;
 let unsubMensajes = null;
 let cachedMessages = [];
 let currentPreviewObjectUrl = null;
+let editingEventId = null;
+let editingEventOriginalImage = '';
 
 function cleanupListeners() {
   if (typeof unsubEventos === 'function') { unsubEventos(); unsubEventos = null; }
@@ -339,14 +350,39 @@ if (logoutBtn) {
 }
 
 // ==========================================================================
-// Gestión de Eventos
+// Gestión de Eventos (Crear, Editar y Eliminar + limpieza en Storage)
 // ==========================================================================
+function resetEventFormMode() {
+  editingEventId = null;
+  editingEventOriginalImage = '';
+  if (newEventForm) newEventForm.reset();
+  clearPreview();
+  if (eventFormTitle) eventFormTitle.textContent = 'Publicar Nuevo Evento';
+  if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Publicar Evento';
+  if (cancelEditEventBtn) cancelEditEventBtn.classList.add('hidden');
+}
+
+if (cancelEditEventBtn) {
+  cancelEditEventBtn.addEventListener('click', resetEventFormMode);
+}
+
+async function deleteStorageImageIfOwned(imageUrl) {
+  if (!imageUrl || typeof imageUrl !== 'string') return;
+  if (!imageUrl.includes('firebasestorage.googleapis.com') && !imageUrl.includes('firebasestorage.app')) return;
+  try {
+    const fileRef = ref(storage, imageUrl);
+    await deleteObject(fileRef);
+  } catch {
+    // Si ya no existe o no es una ruta válida del bucket, ignorar silenciosamente
+  }
+}
+
 if (newEventForm) {
   newEventForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const file = eventImageFile.files[0];
     const urlInput = eventImageUrl.value.trim();
-    let imageUrl = '';
+    let imageUrl = editingEventId ? editingEventOriginalImage : '';
 
     const titulo = document.getElementById('eventTitle').value.trim();
     const fecha = document.getElementById('eventDate').value.trim();
@@ -374,10 +410,12 @@ if (newEventForm) {
         return;
       }
       imageUrl = safeExternal;
+    } else if (editingEventId && urlInput === '') {
+      imageUrl = '';
     }
 
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Publicando...';
+    submitBtn.textContent = editingEventId ? 'Guardando...' : 'Publicando...';
 
     try {
       if (file) {
@@ -387,23 +425,36 @@ if (newEventForm) {
         imageUrl = await getDownloadURL(snapshot.ref);
       }
 
-      await addDoc(collection(db, "eventos"), {
-        titulo,
-        fecha,
-        horario,
-        imagen: imageUrl,
-        descripcion,
-        creadoEn: serverTimestamp()
-      });
+      if (editingEventId) {
+        await updateDoc(doc(db, "eventos", editingEventId), {
+          titulo,
+          fecha,
+          horario,
+          imagen: imageUrl,
+          descripcion,
+          actualizadoEn: serverTimestamp()
+        });
+        showToast('¡Evento actualizado con éxito!', 'success');
+      } else {
+        await addDoc(collection(db, "eventos"), {
+          titulo,
+          fecha,
+          horario,
+          imagen: imageUrl,
+          descripcion,
+          creadoEn: serverTimestamp()
+        });
+        showToast('¡Evento publicado con éxito!', 'success');
+      }
 
-      newEventForm.reset();
-      clearPreview();
-      showToast('¡Evento publicado con éxito!', 'success');
+      resetEventFormMode();
     } catch {
-      showToast('No se pudo publicar el evento. Revisa tus permisos o conexión.', 'error');
+      showToast('No se pudo guardar el evento. Revisa tus permisos o conexión.', 'error');
     } finally {
       submitBtn.disabled = false;
-      submitBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Publicar Evento';
+      submitBtn.innerHTML = editingEventId
+        ? '<i class="fa-solid fa-floppy-disk"></i> Guardar Cambios'
+        : '<i class="fa-solid fa-plus"></i> Publicar Evento';
     }
   });
 }
@@ -414,6 +465,7 @@ function cargarEventosAdmin() {
     (snapshot) => {
       eventsList.innerHTML = '';
       if (eventsCount) eventsCount.textContent = String(snapshot.size);
+      if (statEvents) statEvents.textContent = String(snapshot.size);
 
       if (snapshot.empty) {
         const empty = document.createElement('p');
@@ -458,6 +510,36 @@ function cargarEventosAdmin() {
         textWrap.append(title, meta);
         info.appendChild(textWrap);
 
+        const actions = document.createElement('div');
+        actions.className = 'row-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn-edit';
+        const editIcon = document.createElement('i');
+        editIcon.className = 'fa-solid fa-pen-to-square';
+        editBtn.append(editIcon, document.createTextNode(' Editar'));
+        editBtn.addEventListener('click', () => {
+          editingEventId = docSnap.id;
+          editingEventOriginalImage = safeImg || '';
+          document.getElementById('eventTitle').value = typeof ev.titulo === 'string' ? ev.titulo : '';
+          document.getElementById('eventDate').value = typeof ev.fecha === 'string' ? ev.fecha : '';
+          document.getElementById('eventTime').value = typeof ev.horario === 'string' ? ev.horario : '';
+          document.getElementById('eventDesc').value = typeof ev.descripcion === 'string' ? ev.descripcion : '';
+          if (eventImageFile) eventImageFile.value = '';
+          if (eventImageUrl) eventImageUrl.value = safeImg || '';
+          if (safeImg && imagePreview) {
+            imagePreview.src = safeImg;
+            imagePreview.classList.remove('hidden');
+          } else {
+            clearPreview();
+          }
+          if (eventFormTitle) eventFormTitle.textContent = 'Editar Evento';
+          if (submitBtn) submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Guardar Cambios';
+          if (cancelEditEventBtn) cancelEditEventBtn.classList.remove('hidden');
+          newEventForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
         delBtn.className = 'btn-delete';
@@ -468,13 +550,16 @@ function cargarEventosAdmin() {
           if (!confirm(`¿Eliminar el evento "${title.textContent}"?`)) return;
           try {
             await deleteDoc(doc(db, "eventos", docSnap.id));
+            await deleteStorageImageIfOwned(ev.imagen);
+            if (editingEventId === docSnap.id) resetEventFormMode();
             showToast('Evento eliminado', 'success');
           } catch {
             showToast('Error al eliminar el evento.', 'error');
           }
         });
 
-        row.append(info, delBtn);
+        actions.append(editBtn, delBtn);
+        row.append(info, actions);
         fragment.appendChild(row);
       });
       eventsList.appendChild(fragment);
@@ -541,6 +626,7 @@ function renderVideosAdminList(docs) {
   if (!videosListAdmin) return;
   videosListAdmin.innerHTML = '';
   if (videosCount) videosCount.textContent = String(docs.length);
+  if (statVideos) statVideos.textContent = String(docs.length);
 
   if (docs.length === 0) {
     const p = document.createElement('p');
@@ -628,13 +714,18 @@ async function cargarConfigVivo() {
     const snap = await getDoc(doc(db, "configuracion", "bannerVivo"));
     if (snap.exists()) {
       const d = snap.data();
-      document.getElementById('liveActivo').checked = Boolean(d.activo);
+      const isLive = Boolean(d.activo);
+      document.getElementById('liveActivo').checked = isLive;
       document.getElementById('liveMensaje').value = typeof d.mensaje === 'string' ? d.mensaje : '';
       document.getElementById('liveEnlace').value = sanitizeUrl(d.enlace) || 'https://www.youtube.com/@ALTOREFUGIOINTERNACIONALCOMALC';
       const fbEl = document.getElementById('liveFbEnlace');
       if (fbEl) fbEl.value = sanitizeUrl(d.fbEnlace) || '';
       const waEl = document.getElementById('churchWhatsapp');
       if (waEl) waEl.value = typeof d.whatsapp === 'string' ? d.whatsapp : '';
+      if (statLiveState) {
+        statLiveState.textContent = isLive ? 'EN VIVO' : 'Apagado';
+        statLiveState.style.color = isLive ? 'var(--rose-600)' : 'var(--text-light)';
+      }
     }
   } catch {
     showToast('No se pudo leer la configuración del banner en vivo.', 'error');
@@ -649,6 +740,7 @@ if (liveConfigForm) {
     const rawFb = document.getElementById('liveFbEnlace')?.value.trim() || '';
     const safeFb = rawFb ? parseFacebookEmbed(rawFb)?.watchUrl || '' : '';
     const whatsappClean = (document.getElementById('churchWhatsapp')?.value || '').replace(/\D/g, '').slice(0, 15);
+    const isLive = document.getElementById('liveActivo').checked;
 
     if (rawLink !== '' && !safeLink) {
       showToast('El enlace principal debe ser una URL válida (https://...).', 'error');
@@ -661,13 +753,17 @@ if (liveConfigForm) {
 
     try {
       await setDoc(doc(db, "configuracion", "bannerVivo"), {
-        activo: document.getElementById('liveActivo').checked,
+        activo: isLive,
         mensaje: document.getElementById('liveMensaje').value.trim().slice(0, 180),
         enlace: safeLink || 'https://www.youtube.com/@ALTOREFUGIOINTERNACIONALCOMALC',
         fbEnlace: safeFb,
         whatsapp: whatsappClean,
         actualizadoEn: serverTimestamp()
       });
+      if (statLiveState) {
+        statLiveState.textContent = isLive ? 'EN VIVO' : 'Apagado';
+        statLiveState.style.color = isLive ? 'var(--rose-600)' : 'var(--text-light)';
+      }
       liveSaveStatus.className = 'form-status success';
       liveSaveStatus.textContent = '¡Configuración actualizada en tiempo real!';
       showToast('Configuración guardada', 'success');
@@ -684,7 +780,12 @@ if (liveConfigForm) {
 // ==========================================================================
 function renderMessages() {
   const filter = (msgSearch?.value || '').trim().toLowerCase();
+  const statusFilter = msgFilterStatus?.value || 'all';
+  const pendingCount = cachedMessages.filter((m) => !m.atendido).length;
+
   const filtered = cachedMessages.filter((item) => {
+    if (statusFilter === 'pending' && item.atendido) return false;
+    if (statusFilter === 'attended' && !item.atendido) return false;
     if (!filter) return true;
     return [item.nombre, item.contacto, item.tipo, item.mensaje]
       .some((v) => String(v || '').toLowerCase().includes(filter));
@@ -692,13 +793,14 @@ function renderMessages() {
 
   messagesList.innerHTML = '';
   if (messagesCount) messagesCount.textContent = String(cachedMessages.length);
+  if (statPendingMsgs) statPendingMsgs.textContent = String(pendingCount);
 
   if (filtered.length === 0) {
     const p = document.createElement('p');
     p.style.color = 'var(--text-light)';
     p.textContent = cachedMessages.length === 0
       ? 'Aún no has recibido mensajes desde la página.'
-      : 'Ningún mensaje coincide con tu búsqueda.';
+      : 'Ningún mensaje coincide con tu búsqueda o filtro.';
     messagesList.appendChild(p);
     return;
   }
@@ -706,7 +808,7 @@ function renderMessages() {
   const fragment = document.createDocumentFragment();
   filtered.forEach((m) => {
     const card = document.createElement('article');
-    card.className = 'msg-card';
+    card.className = m.atendido ? 'msg-card attended' : 'msg-card';
 
     const header = document.createElement('div');
     header.className = 'msg-header';
@@ -735,7 +837,25 @@ function renderMessages() {
 
     const dateEl = document.createElement('small');
     dateEl.className = 'msg-date';
-    dateEl.textContent = typeof m.fecha === 'string' ? m.fecha : '';
+    dateEl.textContent = `${typeof m.fecha === 'string' ? m.fecha : ''} ${m.atendido ? '· Atendido' : ''}`.trim();
+
+    const actions = document.createElement('div');
+    actions.className = 'row-actions';
+
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'btn-status';
+    const checkIcon = document.createElement('i');
+    checkIcon.className = m.atendido ? 'fa-solid fa-rotate-left' : 'fa-solid fa-check';
+    toggleBtn.append(checkIcon, document.createTextNode(m.atendido ? ' Marcar pendiente' : ' Marcar atendido'));
+    toggleBtn.addEventListener('click', async () => {
+      try {
+        await updateDoc(doc(db, "mensajes", m.id), { atendido: !m.atendido });
+        showToast(m.atendido ? 'Mensaje marcado como pendiente' : 'Mensaje marcado como atendido', 'success');
+      } catch {
+        showToast('No se pudo actualizar el estado del mensaje.', 'error');
+      }
+    });
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
@@ -753,7 +873,8 @@ function renderMessages() {
       }
     });
 
-    footer.append(dateEl, delBtn);
+    actions.append(toggleBtn, delBtn);
+    footer.append(dateEl, actions);
     card.append(header, body, footer);
     fragment.appendChild(card);
   });
@@ -763,6 +884,9 @@ function renderMessages() {
 
 if (msgSearch) {
   msgSearch.addEventListener('input', renderMessages);
+}
+if (msgFilterStatus) {
+  msgFilterStatus.addEventListener('change', renderMessages);
 }
 
 function cargarMensajesAdmin() {

@@ -11,6 +11,7 @@
   <meta name="theme-color" content="#0b1224">
   <link rel="canonical" href="https://altorefugiocomalcalco.site/">
   <link rel="icon" type="image/png" href="logo.png">
+  <link rel="manifest" href="manifest.webmanifest">
 
   <!-- Open Graph / Redes Sociales -->
   <meta property="og:type" content="website">
@@ -31,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 
   <!-- Datos estructurados para SEO -->
   <script type="application/ld+json">
@@ -59,6 +60,7 @@
 </head>
 <body>
 
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
 
   <!-- Banner EN VIVO (activado desde admin.html) -->
@@ -83,6 +85,7 @@
     <nav class="nav-menu" id="navMenu" aria-label="Navegación principal">
       <a href="#inicio">Inicio</a>
       <a href="#nosotros">Nosotros</a>
+      <a href="#ministerios">Ministerios</a>
       <a href="#horarios">Horarios</a>
       <a href="#transmisiones">En Vivo</a>
       <a href="#galeria">Galería</a>
@@ -149,6 +152,9 @@
         <i class="fa-solid fa-chevron-right"></i>
       </button>
       <div class="carousel-dots" id="carouselDots" aria-label="Controles del carrusel"></div>
+      <a href="#nosotros" class="hero-scroll-hint" aria-label="Explorar más">
+        <i class="fa-solid fa-chevron-down"></i>
+      </a>
     </section>
 
     <!-- Barra de Destacados -->
@@ -258,8 +264,75 @@
       </div>
     </section>
 
+    <!-- Ministerios -->
+    <section id="ministerios" class="section bg-light">
+      <div class="container">
+        <div class="section-title reveal">
+          <span class="section-kicker">Sirviendo Juntos</span>
+          <h2>Nuestros Ministerios</h2>
+          <p>Encuentra un espacio para crecer, servir y conectar con otros según tu etapa de vida</p>
+        </div>
+
+        <div class="grid grid-3 reveal">
+          <article class="card ministry-card">
+            <div class="card-icon-box"><i class="fa-solid fa-music"></i></div>
+            <h3>Alabanza y Adoración</h3>
+            <p>Guiamos a la congregación en adoración genuina, preparando el ambiente para la presencia de Dios.</p>
+            <button type="button" class="btn-ghost btn-sm ministry-join-btn" data-ministry="Alabanza y Adoración">
+              <i class="fa-solid fa-hand-holding-heart"></i> Quiero participar
+            </button>
+          </article>
+
+          <article class="card ministry-card">
+            <div class="card-icon-box"><i class="fa-solid fa-child-reaching"></i></div>
+            <h3>Alto Refugio Kids</h3>
+            <p>Enseñanza bíblica creativa, segura y divertida para que los niños conozcan el amor de Jesús.</p>
+            <button type="button" class="btn-ghost btn-sm ministry-join-btn" data-ministry="Alto Refugio Kids (Niños)">
+              <i class="fa-solid fa-hand-holding-heart"></i> Quiero participar
+            </button>
+          </article>
+
+          <article class="card ministry-card">
+            <div class="card-icon-box"><i class="fa-solid fa-bolt"></i></div>
+            <h3>Jóvenes con Propósito</h3>
+            <p>Amistad real, charlas relevantes y discipulado para jóvenes que desean vivir su fe con valentía.</p>
+            <button type="button" class="btn-ghost btn-sm ministry-join-btn" data-ministry="Jóvenes con Propósito">
+              <i class="fa-solid fa-hand-holding-heart"></i> Quiero participar
+            </button>
+          </article>
+
+          <article class="card ministry-card">
+            <div class="card-icon-box"><i class="fa-solid fa-hands-praying"></i></div>
+            <h3>Intercesión y Oración</h3>
+            <p>Un equipo comprometido a orar por las necesidades de cada familia, nuestra ciudad y las naciones.</p>
+            <button type="button" class="btn-ghost btn-sm ministry-join-btn" data-ministry="Intercesión y Oración">
+              <i class="fa-solid fa-hand-holding-heart"></i> Quiero participar
+            </button>
+          </article>
+
+          <article class="card ministry-card">
+            <div class="card-icon-box"><i class="fa-solid fa-people-roof"></i></div>
+            <h3>Familias y Matrimonios</h3>
+            <p>Fortalecemos hogares sobre principios bíblicos, acompañando a parejas y padres en cada etapa.</p>
+            <button type="button" class="btn-ghost btn-sm ministry-join-btn" data-ministry="Familias y Matrimonios">
+              <i class="fa-solid fa-hand-holding-heart"></i> Quiero participar
+            </button>
+          </article>
+
+          <article class="card ministry-card">
+            <div class="card-icon-box"><i class="fa-solid fa-handshake-angle"></i></div>
+            <h3>Bienvenida y Servicio</h3>
+            <p>Recibimos con calidez a cada visitante y apoyamos en la logística y atención de la casa.</p>
+            <button type="button" class="btn-ghost btn-sm ministry-join-btn" data-ministry="Bienvenida y Servicio">
+              <i class="fa-solid fa-hand-holding-heart"></i> Quiero participar
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- Horarios -->
-    <section id="horarios" class="section bg-light">
+    <section id="horarios" class="section">
       <div class="container">
         <div class="section-title reveal">
           <span class="section-kicker">Nuestras Reuniones</span>
@@ -273,9 +346,14 @@
             <h3>Reunión Dominical</h3>
             <span class="schedule-time"><i class="fa-regular fa-clock"></i> Domingos · 10:00 AM</span>
             <p class="schedule-desc">Tiempo de alabanza, adoración y enseñanza de la Palabra de Dios para toda la familia.</p>
-            <button type="button" class="btn-calendar" data-ics-title="Reunión Dominical" data-ics-day="0" data-ics-hour="10" data-ics-duration="2">
-              <i class="fa-regular fa-calendar-plus"></i> Agregar al calendario
-            </button>
+            <div class="schedule-actions">
+              <button type="button" class="btn-calendar" data-ics-title="Reunión Dominical" data-ics-day="0" data-ics-hour="10" data-ics-duration="2">
+                <i class="fa-regular fa-calendar-plus"></i> Agregar al calendario
+              </button>
+              <a class="btn-invite-wa" href="https://wa.me/?text=Te%20invito%20a%20la%20Reuni%C3%B3n%20Dominical%20en%20Iglesia%20Alto%20Refugio%20Comalcalco%20este%20domingo%20a%20las%2010%3A00%20AM.%20%F0%9F%99%8F" target="_blank" rel="noopener noreferrer" aria-label="Invitar por WhatsApp a Reunión Dominical">
+                <i class="fa-brands fa-whatsapp"></i> Invitar
+              </a>
+            </div>
           </article>
 
           <article id="card-miercoles" class="card schedule-card" data-day="3">
@@ -283,9 +361,14 @@
             <h3>Oración y Estudio</h3>
             <span class="schedule-time"><i class="fa-regular fa-clock"></i> Miércoles · 7:00 PM</span>
             <p class="schedule-desc">Un espacio de intercesión, estudio bíblico y fortalecimiento espiritual en comunidad.</p>
-            <button type="button" class="btn-calendar" data-ics-title="Oración y Estudio" data-ics-day="3" data-ics-hour="19" data-ics-duration="2">
-              <i class="fa-regular fa-calendar-plus"></i> Agregar al calendario
-            </button>
+            <div class="schedule-actions">
+              <button type="button" class="btn-calendar" data-ics-title="Oración y Estudio" data-ics-day="3" data-ics-hour="19" data-ics-duration="2">
+                <i class="fa-regular fa-calendar-plus"></i> Agregar al calendario
+              </button>
+              <a class="btn-invite-wa" href="https://wa.me/?text=Te%20invito%20a%20Oraci%C3%B3n%20y%20Estudio%20en%20Iglesia%20Alto%20Refugio%20Comalcalco%20este%20mi%C3%A9rcoles%20a%20las%207%3A00%20PM.%20%F0%9F%99%8F" target="_blank" rel="noopener noreferrer" aria-label="Invitar por WhatsApp a Oración y Estudio">
+                <i class="fa-brands fa-whatsapp"></i> Invitar
+              </a>
+            </div>
           </article>
 
           <article id="card-viernes" class="card schedule-card" data-day="5">
@@ -294,9 +377,14 @@
             <span class="schedule-time"><i class="fa-regular fa-sun"></i> Viernes · 9:00 AM – 2:00 PM</span>
             <span class="schedule-time"><i class="fa-solid fa-moon"></i> Vigilia · 9:00 PM – 4:00 AM</span>
             <p class="schedule-desc">Jornada de clamor, ayuno y búsqueda intensa de la presencia de Dios.</p>
-            <button type="button" class="btn-calendar" data-ics-title="Oración y Ayuno" data-ics-day="5" data-ics-hour="9" data-ics-duration="5">
-              <i class="fa-regular fa-calendar-plus"></i> Agregar al calendario
-            </button>
+            <div class="schedule-actions">
+              <button type="button" class="btn-calendar" data-ics-title="Oración y Ayuno" data-ics-day="5" data-ics-hour="9" data-ics-duration="5">
+                <i class="fa-regular fa-calendar-plus"></i> Agregar al calendario
+              </button>
+              <a class="btn-invite-wa" href="https://wa.me/?text=Te%20invito%20al%20Ayuno%20y%20Vigilia%20en%20Iglesia%20Alto%20Refugio%20Comalcalco%20este%20viernes.%20%F0%9F%99%8F" target="_blank" rel="noopener noreferrer" aria-label="Invitar por WhatsApp a Ayuno y Vigilia">
+                <i class="fa-brands fa-whatsapp"></i> Invitar
+              </a>
+            </div>
           </article>
         </div>
       </div>
@@ -310,16 +398,23 @@
         <p>Revive nuestras reuniones y transmisiones en vivo tanto en YouTube como en Facebook</p>
       </div>
 
-      <div class="stream-tabs reveal" role="tablist" aria-label="Filtrar transmisiones por plataforma">
-        <button type="button" class="stream-tab active" data-platform="todos" role="tab" aria-selected="true">
-          <i class="fa-solid fa-tower-broadcast"></i> Todas
-        </button>
-        <button type="button" class="stream-tab" data-platform="youtube" role="tab" aria-selected="false">
-          <i class="fa-brands fa-youtube"></i> YouTube
-        </button>
-        <button type="button" class="stream-tab" data-platform="facebook" role="tab" aria-selected="false">
-          <i class="fa-brands fa-facebook-f"></i> Facebook Live
-        </button>
+      <div class="stream-controls reveal">
+        <div class="stream-tabs" role="tablist" aria-label="Filtrar transmisiones por plataforma">
+          <button type="button" class="stream-tab active" data-platform="todos" role="tab" aria-selected="true">
+            <i class="fa-solid fa-tower-broadcast"></i> Todas
+          </button>
+          <button type="button" class="stream-tab" data-platform="youtube" role="tab" aria-selected="false">
+            <i class="fa-brands fa-youtube"></i> YouTube
+          </button>
+          <button type="button" class="stream-tab" data-platform="facebook" role="tab" aria-selected="false">
+            <i class="fa-brands fa-facebook-f"></i> Facebook Live
+          </button>
+        </div>
+        <div class="stream-search-wrap">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <label for="videoSearchInput" class="sr-only">Buscar prédica o video</label>
+          <input type="search" id="videoSearchInput" placeholder="Buscar prédica o predicador...">
+        </div>
       </div>
 
       <div class="featured-player-card reveal">
@@ -345,6 +440,9 @@
             <a id="featuredPlayerAlt" href="https://www.facebook.com/p/Alto-Refugio-Internacional-Comalcalco-61572669266019/" class="btn-ghost btn-sm" target="_blank" rel="noopener noreferrer">
               <i class="fa-brands fa-facebook-f"></i> Página Facebook
             </a>
+            <button type="button" id="featuredPlayerShare" class="btn-ghost btn-sm">
+              <i class="fa-solid fa-share-nodes"></i> Compartir
+            </button>
           </div>
         </div>
       </div>
@@ -373,7 +471,7 @@
           <img src="3ra.jpg" alt="Auditorio durante predicación" loading="lazy">
           <span class="gallery-caption">Dios no es un secreto para ser guardado</span>
         </button>
-        <button type="button" class="gallery-item" data-caption="Tiempo de adoración y ministración de la Palabra" style="grid-column: span 2;">
+        <button type="button" class="gallery-item wide" data-caption="Tiempo de adoración y ministración de la Palabra">
           <img src="2da.jpg" alt="Alabanza y enseñanza en Alto Refugio" loading="lazy">
           <span class="gallery-caption">Tiempo de adoración y ministración de la Palabra</span>
         </button>
@@ -387,6 +485,14 @@
           <span class="section-kicker">Agenda</span>
           <h2>Próximos Eventos</h2>
           <p>Sé parte de nuestras actividades especiales en Alto Refugio</p>
+        </div>
+
+        <div class="events-toolbar reveal">
+          <div class="stream-search-wrap">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <label for="eventSearchInput" class="sr-only">Buscar eventos</label>
+            <input type="search" id="eventSearchInput" placeholder="Buscar evento por nombre o fecha...">
+          </div>
         </div>
 
         <div class="grid grid-3" id="eventos-container" aria-live="polite">
@@ -443,6 +549,12 @@
             <a href="https://www.youtube.com/@ALTOREFUGIOINTERNACIONALCOMALC" class="social-yt" target="_blank" rel="noopener noreferrer" aria-label="Síguenos en YouTube">
               <i class="fa-brands fa-youtube"></i> YouTube
             </a>
+            <button type="button" id="copyAddressBtn" class="btn-ghost btn-sm">
+              <i class="fa-solid fa-copy"></i> Copiar dirección
+            </button>
+            <button type="button" id="shareSiteBtn" class="btn-ghost btn-sm">
+              <i class="fa-solid fa-share-nodes"></i> Compartir página
+            </button>
           </div>
         </div>
 
@@ -461,6 +573,7 @@
               <select id="tipoMensaje">
                 <option value="Petición de oración">Petición de oración</option>
                 <option value="Planear mi visita">Quiero planear mi visita</option>
+                <option value="Unirme a un ministerio">Unirme a un ministerio</option>
                 <option value="Mensaje general">Mensaje general / Información</option>
               </select>
             </div>
@@ -525,6 +638,7 @@
     </button>
     <img id="lightboxImg" class="lightbox-img" src="" alt="">
     <p id="lightboxCaption" class="lightbox-caption"></p>
+    <span id="lightboxCounter" class="lightbox-counter">1 / 4</span>
     <button type="button" id="lightboxNext" class="lightbox-nav lightbox-next" aria-label="Siguiente foto">
       <i class="fa-solid fa-chevron-right"></i>
     </button>
@@ -542,6 +656,7 @@
         <ul>
           <li><a href="#inicio">Inicio</a></li>
           <li><a href="#nosotros">Quiénes Somos</a></li>
+          <li><a href="#ministerios">Ministerios</a></li>
           <li><a href="#horarios">Horarios</a></li>
           <li><a href="#transmisiones">Transmisiones</a></li>
           <li><a href="#galeria">Galería</a></li>
@@ -575,7 +690,7 @@
     <i class="fa-solid fa-arrow-up"></i>
   </button>
 
-  <script src="script.js?v=2" defer></script>
-  <script type="module" src="firebase-public.js?v=2"></script>
+  <script src="script.js?v=3" defer></script>
+  <script type="module" src="firebase-public.js?v=3"></script>
 </body>
 </html>

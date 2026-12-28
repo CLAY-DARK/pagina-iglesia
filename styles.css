@@ -1988,7 +1988,236 @@ footer {
   }
 
   .gallery-item.featured {
-    grid-column: span 2;
+    grid-column: span 1;
+    min-height: 220px;
+  }
+
+  .gallery-item.wide {
+    grid-column: span 1;
+  }
+}
+
+/* ==========================================================================
+   Scroll Progress Bar
+   ========================================================================== */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--sky-500), var(--gold-400));
+  z-index: 1200;
+  pointer-events: none;
+  transition: width 0.1s linear;
+}
+
+/* ==========================================================================
+   Gallery Wide Item (desktop)
+   ========================================================================== */
+.gallery-item.wide {
+  grid-column: span 2;
+}
+
+/* ==========================================================================
+   Ministerios
+   ========================================================================== */
+.ministry-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.ministry-card p {
+  color: var(--text-light);
+  font-size: 0.94rem;
+  flex: 1;
+}
+
+/* ==========================================================================
+   Stream Controls (Tabs + Search)
+   ========================================================================== */
+.stream-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.stream-controls .stream-tabs {
+  margin-bottom: 0;
+}
+
+.stream-search-wrap {
+  position: relative;
+  min-width: 240px;
+  flex: 1;
+  max-width: 340px;
+}
+
+.stream-search-wrap i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-light);
+  font-size: 0.9rem;
+  pointer-events: none;
+}
+
+.stream-search-wrap input {
+  width: 100%;
+  padding: 0.65rem 1rem 0.65rem 2.4rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--card-border);
+  background: var(--bg-elevated);
+  color: var(--text-strong);
+  font-size: 0.9rem;
+  transition: var(--transition);
+}
+
+.stream-search-wrap input:focus {
+  outline: none;
+  border-color: var(--sky-500);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+}
+
+/* ==========================================================================
+   Hero Scroll Hint & Schedule / Event / Lightbox Enhancements
+   ========================================================================== */
+.hero-scroll-hint {
+  position: absolute;
+  bottom: 18px;
+  right: clamp(16px, 3vw, 34px);
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+  animation: floatHint 2.4s ease-in-out infinite;
+  transition: var(--transition);
+}
+
+.hero-scroll-hint:hover {
+  background: var(--sky-500);
+  border-color: var(--sky-500);
+}
+
+@keyframes floatHint {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+
+.schedule-actions {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.schedule-actions .btn-calendar {
+  margin-top: 0;
+}
+
+.btn-invite-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius-full);
+  background: rgba(22, 163, 74, 0.1);
+  color: #15803d;
+  border: 1px solid rgba(22, 163, 74, 0.25);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+[data-theme="dark"] .btn-invite-wa {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.3);
+}
+
+.btn-invite-wa:hover {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #16a34a;
+}
+
+.event-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.btn-event-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.38rem 0.8rem;
+  border-radius: var(--radius-full);
+  background: rgba(14, 165, 233, 0.1);
+  color: var(--sky-600);
+  border: 1px solid rgba(14, 165, 233, 0.25);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+[data-theme="dark"] .btn-event-share {
+  color: var(--sky-400);
+}
+
+.btn-event-share:hover {
+  background: var(--sky-500);
+  color: #ffffff;
+  border-color: var(--sky-500);
+}
+
+.lightbox-counter {
+  color: rgba(241, 245, 249, 0.75);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ministry-card {
+  border-top: 3px solid transparent;
+}
+
+.ministry-card:hover {
+  border-top-color: var(--sky-500);
+}
+
+.events-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 820px) {
+  .stream-search-wrap {
+    max-width: 100%;
+  }
+  .hero-scroll-hint {
+    display: none;
   }
 }
 
