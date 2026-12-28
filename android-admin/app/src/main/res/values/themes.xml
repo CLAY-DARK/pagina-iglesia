@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AdminAltoRefugio" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/navy_900</item>
+        <item name="colorPrimaryDark">@color/navy_900</item>
+        <item name="colorAccent">@color/sky_500</item>
+        <item name="android:statusBarColor">@color/navy_900</item>
+    </style>
+</resources>

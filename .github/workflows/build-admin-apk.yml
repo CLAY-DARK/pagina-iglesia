@@ -1,0 +1,41 @@
+name: Compilar APK Panel Pastoral
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android-admin/**'
+      - '.github/workflows/build-admin-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Compilar APK (Debug instalable)
+        working-directory: android-admin
+        run: gradle assembleDebug
+
+      - name: Renombrar APK
+        run: cp android-admin/app/build/outputs/apk/debug/app-debug.apk Admin-AltoRefugio.apk
+
+      - name: Subir APK descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Admin-AltoRefugio-APK
+          path: Admin-AltoRefugio.apk
+          retention-days: 90

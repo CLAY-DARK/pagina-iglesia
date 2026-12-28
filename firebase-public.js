@@ -25,6 +25,10 @@ const FACEBOOK_PAGE_URL = 'https://www.facebook.com/p/Alto-Refugio-Internacional
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
 // ==========================================================================
 // Sanitización segura de URLs y conversor de embeds YouTube / Facebook
 // ==========================================================================
