@@ -893,11 +893,38 @@ if (msgFilterStatus) {
   msgFilterStatus.addEventListener('change', renderMessages);
 }
 
+function notifyIncomingMessages(snapshot, knownIds, isInitialLoad) {
+  if (!isInitialLoad) {
+    snapshot.docChanges().forEach((change) => {
+      if (change.type !== 'added' || knownIds.has(change.doc.id)) return;
+      const data = change.doc.data() || {};
+      const nombre = data.nombre || 'Visitante';
+      const tipo = data.tipo || 'Mensaje';
+      const resumen = String(data.mensaje || '').slice(0, 120);
+      const title = `Nuevo mensaje de ${nombre}`;
+      const body = resumen ? `${tipo}: ${resumen}` : tipo;
+
+      showToast(title, 'info');
+      if (window.AndroidAdmin && typeof window.AndroidAdmin.notifyNewMessage === 'function') {
+        try {
+          window.AndroidAdmin.notifyNewMessage(title, body);
+        } catch { /* puente no disponible */ }
+      }
+    });
+  }
+  snapshot.docs.forEach((d) => knownIds.add(d.id));
+}
+
 function cargarMensajesAdmin() {
+  const knownMessageIds = new Set();
+  let initialMessagesLoaded = false;
+
   const q = query(collection(db, "mensajes"), orderBy("creadoEn", "desc"));
   unsubMensajes = onSnapshot(
     q,
     (snapshot) => {
+      notifyIncomingMessages(snapshot, knownMessageIds, !initialMessagesLoaded);
+      initialMessagesLoaded = true;
       cachedMessages = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
       renderMessages();
     },
@@ -905,6 +932,8 @@ function cargarMensajesAdmin() {
       unsubMensajes = onSnapshot(
         collection(db, "mensajes"),
         (snap) => {
+          notifyIncomingMessages(snap, knownMessageIds, !initialMessagesLoaded);
+          initialMessagesLoaded = true;
           cachedMessages = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           renderMessages();
         },
