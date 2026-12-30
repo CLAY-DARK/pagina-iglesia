@@ -413,6 +413,10 @@ if (newEventForm) {
         showToast('La URL de imagen debe iniciar con https:// o http://', 'error');
         return;
       }
+      if (safeExternal.length > 1000) {
+        showToast('La URL de imagen es demasiado larga (máximo 1000 caracteres).', 'error');
+        return;
+      }
       imageUrl = safeExternal;
     } else if (editingEventId && urlInput === '') {
       imageUrl = '';
@@ -422,11 +426,39 @@ if (newEventForm) {
     submitBtn.textContent = editingEventId ? 'Guardando...' : 'Publicando...';
 
     try {
+      let storageSkipped = false;
       if (file) {
-        const cleanName = sanitizeFileName(file.name);
-        const storageRef = ref(storage, `eventos/${Date.now()}_${cleanName}`);
-        const snapshot = await uploadBytes(storageRef, file, { contentType: file.type });
-        imageUrl = await getDownloadURL(snapshot.ref);
+        try {
+          const cleanName = sanitizeFileName(file.name);
+          const storageRef = ref(storage, `eventos/${Date.now()}_${cleanName}`);
+          const snapshot = await uploadBytes(storageRef, file, { contentType: file.type });
+          imageUrl = await getDownloadURL(snapshot.ref);
+        } catch (storageErr) {
+          console.error('Error al subir imagen a Firebase Storage:', storageErr);
+          const code = storageErr?.code || '';
+          const msg = String(storageErr?.message || '');
+          const isStorageUnavailable =
+            code === 'storage/object-not-found' ||
+            code === 'storage/bucket-not-found' ||
+            code === 'storage/unknown' ||
+            msg.includes('404');
+
+          if (isStorageUnavailable) {
+            storageSkipped = true;
+            if (urlInput !== '') {
+              const safeExternal = sanitizeUrl(urlInput);
+              if (safeExternal && safeExternal.length <= 1000) {
+                imageUrl = safeExternal;
+              }
+            }
+          } else if (code === 'storage/unauthorized') {
+            showToast('Sin permisos en Firebase Storage. Publica storage.rules en Firebase Console.', 'error');
+            return;
+          } else {
+            showToast(`Error al subir la imagen (${code || 'Storage'}). Puedes usar una URL de imagen.`, 'error');
+            return;
+          }
+        }
       }
 
       if (editingEventId) {
@@ -438,7 +470,12 @@ if (newEventForm) {
           descripcion,
           actualizadoEn: serverTimestamp()
         });
-        showToast('¡Evento actualizado con éxito!', 'success');
+        showToast(
+          storageSkipped
+            ? 'Evento actualizado (sin subir archivo: Firebase Storage no está activado; usa una URL).'
+            : '¡Evento actualizado con éxito!',
+          storageSkipped ? 'info' : 'success'
+        );
       } else {
         await addDoc(collection(db, "eventos"), {
           titulo,
@@ -448,12 +485,23 @@ if (newEventForm) {
           descripcion,
           creadoEn: serverTimestamp()
         });
-        showToast('¡Evento publicado con éxito!', 'success');
+        showToast(
+          storageSkipped
+            ? 'Evento publicado (sin subir archivo: Firebase Storage no está activado; usa una URL).'
+            : '¡Evento publicado con éxito!',
+          storageSkipped ? 'info' : 'success'
+        );
       }
 
       resetEventFormMode();
-    } catch {
-      showToast('No se pudo guardar el evento. Revisa tus permisos o conexión.', 'error');
+    } catch (err) {
+      console.error('Error al guardar evento en Firestore:', err);
+      const code = err?.code || '';
+      if (code === 'permission-denied') {
+        showToast('Permiso denegado en Firestore. Revisa tu sesión o las reglas de firestore.rules.', 'error');
+      } else {
+        showToast(`No se pudo guardar el evento (${code || 'error de conexión'}).`, 'error');
+      }
     } finally {
       submitBtn.disabled = false;
       submitBtn.innerHTML = editingEventId
