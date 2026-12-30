@@ -52,10 +52,13 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 // ==========================================================================
 // Utilidades de seguridad y validación de videos (YouTube / Facebook)
 // ==========================================================================
-function sanitizeUrl(raw) {
+function sanitizeUrl(raw, { allowDataImage = false } = {}) {
   if (typeof raw !== 'string') return '';
   const trimmed = raw.trim();
   if (!trimmed) return '';
+  if (allowDataImage && /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
+    return trimmed;
+  }
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
@@ -65,6 +68,50 @@ function sanitizeUrl(raw) {
     return '';
   }
   return '';
+}
+
+/** Comprime una imagen local a WebP/JPEG para guardarla directamente en Firestore sin Storage. */
+async function compressImageToDataUrl(file, maxBytes = 320000) {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+      el.src = objectUrl;
+    });
+
+    const attempts = [
+      { maxDim: 900, quality: 0.78 },
+      { maxDim: 800, quality: 0.62 },
+      { maxDim: 680, quality: 0.5 },
+      { maxDim: 520, quality: 0.42 },
+    ];
+
+    for (const { maxDim, quality } of attempts) {
+      const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+      const width = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+      const height = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, width, height);
+
+      let dataUrl = canvas.toDataURL('image/webp', quality);
+      if (!dataUrl.startsWith('data:image/webp')) {
+        dataUrl = canvas.toDataURL('image/jpeg', quality);
+      }
+      if (dataUrl.length <= maxBytes) {
+        return dataUrl;
+      }
+    }
+
+    throw new Error('La imagen sigue siendo muy pesada después de comprimir.');
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 function parseYouTubeEmbed(rawUrl) {
@@ -418,7 +465,7 @@ if (newEventForm) {
         return;
       }
       imageUrl = safeExternal;
-    } else if (editingEventId && urlInput === '') {
+    } else if (editingEventId && urlInput === '' && !editingEventOriginalImage.startsWith('data:')) {
       imageUrl = '';
     }
 
@@ -426,38 +473,13 @@ if (newEventForm) {
     submitBtn.textContent = editingEventId ? 'Guardando...' : 'Publicando...';
 
     try {
-      let storageSkipped = false;
       if (file) {
         try {
-          const cleanName = sanitizeFileName(file.name);
-          const storageRef = ref(storage, `eventos/${Date.now()}_${cleanName}`);
-          const snapshot = await uploadBytes(storageRef, file, { contentType: file.type });
-          imageUrl = await getDownloadURL(snapshot.ref);
-        } catch (storageErr) {
-          console.error('Error al subir imagen a Firebase Storage:', storageErr);
-          const code = storageErr?.code || '';
-          const msg = String(storageErr?.message || '');
-          const isStorageUnavailable =
-            code === 'storage/object-not-found' ||
-            code === 'storage/bucket-not-found' ||
-            code === 'storage/unknown' ||
-            msg.includes('404');
-
-          if (isStorageUnavailable) {
-            storageSkipped = true;
-            if (urlInput !== '') {
-              const safeExternal = sanitizeUrl(urlInput);
-              if (safeExternal && safeExternal.length <= 1000) {
-                imageUrl = safeExternal;
-              }
-            }
-          } else if (code === 'storage/unauthorized') {
-            showToast('Sin permisos en Firebase Storage. Publica storage.rules en Firebase Console.', 'error');
-            return;
-          } else {
-            showToast(`Error al subir la imagen (${code || 'Storage'}). Puedes usar una URL de imagen.`, 'error');
-            return;
-          }
+          imageUrl = await compressImageToDataUrl(file);
+        } catch (imgErr) {
+          console.error('Error al comprimir imagen:', imgErr);
+          showToast(imgErr?.message || 'No se pudo procesar la imagen seleccionada.', 'error');
+          return;
         }
       }
 
@@ -470,12 +492,7 @@ if (newEventForm) {
           descripcion,
           actualizadoEn: serverTimestamp()
         });
-        showToast(
-          storageSkipped
-            ? 'Evento actualizado (sin subir archivo: Firebase Storage no está activado; usa una URL).'
-            : '¡Evento actualizado con éxito!',
-          storageSkipped ? 'info' : 'success'
-        );
+        showToast('¡Evento actualizado con éxito!', 'success');
       } else {
         await addDoc(collection(db, "eventos"), {
           titulo,
@@ -485,12 +502,7 @@ if (newEventForm) {
           descripcion,
           creadoEn: serverTimestamp()
         });
-        showToast(
-          storageSkipped
-            ? 'Evento publicado (sin subir archivo: Firebase Storage no está activado; usa una URL).'
-            : '¡Evento publicado con éxito!',
-          storageSkipped ? 'info' : 'success'
-        );
+        showToast('¡Evento publicado con éxito!', 'success');
       }
 
       resetEventFormMode();
@@ -536,7 +548,7 @@ function cargarEventosAdmin() {
         const info = document.createElement('div');
         info.className = 'event-info';
 
-        const safeImg = sanitizeUrl(ev.imagen);
+        const safeImg = sanitizeUrl(ev.imagen, { allowDataImage: true });
         if (safeImg) {
           const img = document.createElement('img');
           img.src = safeImg;
@@ -579,7 +591,7 @@ function cargarEventosAdmin() {
           document.getElementById('eventTime').value = typeof ev.horario === 'string' ? ev.horario : '';
           document.getElementById('eventDesc').value = typeof ev.descripcion === 'string' ? ev.descripcion : '';
           if (eventImageFile) eventImageFile.value = '';
-          if (eventImageUrl) eventImageUrl.value = safeImg || '';
+          if (eventImageUrl) eventImageUrl.value = safeImg.startsWith('data:') ? '' : (safeImg || '');
           if (safeImg && imagePreview) {
             imagePreview.src = safeImg;
             imagePreview.classList.remove('hidden');

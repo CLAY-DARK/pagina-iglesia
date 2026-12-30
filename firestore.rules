@@ -21,7 +21,7 @@ service cloud.firestore {
         && request.resource.data.descripcion.size() <= 800
         && (!('fecha' in request.resource.data) || (request.resource.data.fecha is string && request.resource.data.fecha.size() <= 60))
         && (!('horario' in request.resource.data) || (request.resource.data.horario is string && request.resource.data.horario.size() <= 60))
-        && (!('imagen' in request.resource.data) || (request.resource.data.imagen is string && request.resource.data.imagen.size() <= 1000));
+        && (!('imagen' in request.resource.data) || (request.resource.data.imagen is string && request.resource.data.imagen.size() <= 350000));
       allow delete: if isAdmin();
     }
 

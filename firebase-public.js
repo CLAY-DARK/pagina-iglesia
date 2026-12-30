@@ -32,10 +32,13 @@ if ('serviceWorker' in navigator) {
 // ==========================================================================
 // Sanitización segura de URLs y conversor de embeds YouTube / Facebook
 // ==========================================================================
-function sanitizeUrl(raw, { allowRelative = false } = {}) {
+function sanitizeUrl(raw, { allowRelative = false, allowDataImage = false } = {}) {
   if (typeof raw !== 'string') return '';
   const trimmed = raw.trim();
   if (!trimmed) return '';
+  if (allowDataImage && /^data:image\/(?:jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(trimmed)) {
+    return trimmed;
+  }
   if (allowRelative && !trimmed.includes(':') && !trimmed.startsWith('//')) {
     return trimmed;
   }
@@ -560,7 +563,7 @@ function createEventCard(evento) {
   const media = document.createElement('div');
   media.className = 'event-media';
 
-  const safeImg = sanitizeUrl(evento.imagen, { allowRelative: true });
+  const safeImg = sanitizeUrl(evento.imagen, { allowRelative: true, allowDataImage: true });
   const titleText = typeof evento.titulo === 'string' && evento.titulo.trim()
     ? evento.titulo.trim()
     : 'Evento especial';
